@@ -59,6 +59,7 @@ function liturgy() {
 document.getElementById("copyright-year").textContent = new Date().getFullYear();
 const audio = $("audio"); let active = null, url = null, editing = null, request = 0;
 const meditationAudio = $("meditation-audio"); let meditationUrl = null, meditationRequest = 0;
+const meditationFileCache = new Map();
 function formatTime(seconds) {
     if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
     const value = Math.floor(seconds);
@@ -121,7 +122,7 @@ function renderMeditation() {
         edit.onclick = () => openMeditationForm(song);
         const remove = document.createElement("button"); remove.type = "button"; remove.className = "playlist-remove"; remove.textContent = "\u{1F5D1}"; remove.title = "Remove hymn"; remove.setAttribute("aria-label", "Remove " + song.title + " from playlist"); remove.onclick = async () => {
             if (meditationQueue.includes(song.id)) { meditationRequest++; meditationAudio.pause(); meditationAudio.removeAttribute("src"); meditationQueue = meditationQueue.filter(id => id !== song.id); if (meditationIndex >= meditationQueue.length) meditationIndex = meditationQueue.length - 1; }
-            try { await storeFile(song.id, null); } catch { }
+            try { await storeFile(song.id, null); meditationFileCache.delete(song.id); } catch { }
             meditationSongs = meditationSongs.filter(item => item.id !== song.id); saveMeditation(); renderMeditation();
         };
         const up = document.createElement("button"); up.type = "button"; up.className = "playlist-order"; up.textContent = "\u2191"; up.title = "Move up"; up.disabled = index === 0; up.setAttribute("aria-label", "Move " + song.title + " up"); up.onclick = () => moveMeditationSong(index, -1);
@@ -144,20 +145,25 @@ function shuffledQueue(ids, smart = false) {
     }
     return result;
 }
-async function loadMeditationSong(id, autoplay = true) {
+function showMeditationSong(song, file, token, autoplay) {
+    if (token !== meditationRequest) return;
+    if (!file) { $("meditation-status").textContent = "PLAYBACK ERROR"; $("meditation-message").textContent = "Audio file missing for " + song.title + "."; return; }
+    audio.pause();
+    meditationAudio.pause(); if (meditationUrl) URL.revokeObjectURL(meditationUrl); meditationUrl = URL.createObjectURL(file); meditationAudio.src = meditationUrl;
+    $("meditation-now").textContent = song.title; $("meditation-detail").textContent = song.composer || "Meditation hymn";
+    $("meditation-status").textContent = autoplay ? "NOW PLAYING" : "READY TO PLAY";
+    $("meditation-toggle").textContent = "▶"; $("meditation-toggle").setAttribute("aria-label", "Play"); $("meditation-toggle").title = "Play";
+    $("meditation-progress").disabled = true; $("meditation-progress").value = "0"; $("meditation-elapsed").textContent = "0:00"; $("meditation-duration").textContent = "0:00";
+    renderMeditation();
+    if (autoplay) meditationAudio.play().catch(error => { $("meditation-status").textContent = "TAP PLAY TO CONTINUE"; $("meditation-message").textContent = "The browser blocked automatic playback: " + error.message; });
+}
+function loadMeditationSong(id, autoplay = true) {
     const song = meditationSongs.find(s => s.id === id); if (!song) return;
     const token = ++meditationRequest;
-    try {
-        const file = await getFile(song.id); if (token !== meditationRequest) return;
-        if (!file) throw Error("Audio file missing. Please attach it again.");
-        audio.pause();
-        meditationAudio.pause(); if (meditationUrl) URL.revokeObjectURL(meditationUrl); meditationUrl = URL.createObjectURL(file); meditationAudio.src = meditationUrl;
-        $("meditation-now").textContent = song.title; $("meditation-detail").textContent = song.composer || "Meditation hymn";
-        $("meditation-status").textContent = autoplay ? "NOW PLAYING" : "READY TO PLAY";
-        $("meditation-toggle").textContent = "▶"; $("meditation-toggle").setAttribute("aria-label", "Play"); $("meditation-toggle").title = "Play";
-        $("meditation-progress").disabled = true; $("meditation-progress").value = "0"; $("meditation-elapsed").textContent = "0:00"; $("meditation-duration").textContent = "0:00";
-        renderMeditation(); if (autoplay) await meditationAudio.play();
-    } catch (e) { if (token === meditationRequest) $("meditation-status").textContent = "PLAYBACK ERROR"; }
+    const cached = meditationFileCache.get(song.id);
+    if (cached) { showMeditationSong(song, cached, token, autoplay); return; }
+    getFile(song.id).then(file => { if (file) meditationFileCache.set(song.id, file); showMeditationSong(song, file, token, autoplay); })
+        .catch(error => { if (token === meditationRequest) { $("meditation-status").textContent = "PLAYBACK ERROR"; $("meditation-message").textContent = error.message; } });
 }
 function startMeditation(id, mode = "normal") {
     const ids = meditationSongs.map(song => song.id);
@@ -166,6 +172,7 @@ function startMeditation(id, mode = "normal") {
     $("meditation-shuffle").classList.toggle("is-active", meditationShuffle && !meditationSmart);
     $("meditation-smart").classList.toggle("is-active", meditationSmart); $("meditation-smart").setAttribute("aria-pressed", String(meditationSmart));
     meditationQueue = meditationShuffle ? shuffledQueue(ids, meditationSmart) : [...ids];
+    for (const songId of ids) getFile(songId).then(file => { if (file) meditationFileCache.set(songId, file); }).catch(() => {});
     meditationIndex = meditationQueue.indexOf(id); if (meditationIndex < 0) meditationIndex = 0;
     renderMeditation(); loadMeditationSong(meditationQueue[meditationIndex]);
 }
@@ -182,7 +189,7 @@ $("meditation-form").onsubmit = async event => {
     if (!title || (!file && !editingMeditationId)) return;
     const id = editingMeditationId || crypto.randomUUID();
     try {
-        if (file) await storeFile(id, file);
+        if (file) { await storeFile(id, file); meditationFileCache.set(id, file); }
         const song = meditationSongs.find(item => item.id === id);
         if (song) { song.title = title; song.composer = $("meditation-composer-input").value.trim(); }
         else meditationSongs.push({ id, title, composer: $("meditation-composer-input").value.trim() });
