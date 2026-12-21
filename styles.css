@@ -218,6 +218,43 @@ h2 {
     gap: 8px
 }
 
+.mass-control-stack {
+    display: flex;
+    flex: 0 0 230px;
+    width: 230px;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px
+}
+
+.mass-volume { width: 100%; justify-content: center }
+.mass-volume input[type="range"] { width: 170px; border: 0; background: transparent }
+
+.volume-control {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 110px
+}
+
+.volume-control .volume-mute {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 18px
+}
+
+.volume-control input[type="range"] {
+    width: 78px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--accent);
+    cursor: pointer
+}
+
 .player button,
 .primary,
 .play {
@@ -348,6 +385,9 @@ h2 {
 .meditation-now strong { margin: 4px 0; font: 600 20px "Segoe UI", Arial, sans-serif }
 .meditation-now span { color: var(--muted); font-size: 12px }
 .meditation-timeline { margin-top: 12px }
+.meditation-volume { justify-content: center; width: min(100%, 390px); margin: 8px auto 0 }
+.meditation-volume .volume-mute { color: #487d76 }
+.meditation-volume input[type="range"] { width: min(330px, calc(100% - 42px)); border: 0; background: transparent; accent-color: #62b8ad }
 .meditation-toolbar { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px }
 .meditation-toolbar button {
     min-width: 42px; height: 42px; padding: 0 12px; border: 1px solid #ded8e2;
@@ -487,6 +527,11 @@ dialog small {
     .meditation-toolbar button { min-width: 38px; height: 38px; padding: 0 9px }
     .meditation-toolbar .main-control { min-width: 46px; width: 46px; height: 46px }
     .meditation-row { gap: 9px; padding: 9px 10px }
+    .player { flex-wrap: wrap }
+    .player .track { flex-basis: calc(100% - 65px) }
+    .mass-control-stack { width: min(100%, 300px); flex-basis: 100%; margin: 4px auto 0 }
+    .mass-volume input[type="range"] { width: min(240px, calc(100% - 42px)) }
+    .meditation-volume { width: min(100%, 390px) }
 }
 
 .meditation-heading-actions { display: flex; align-items: center; gap: 14px }

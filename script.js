@@ -60,6 +60,33 @@ document.getElementById("copyright-year").textContent = new Date().getFullYear()
 const audio = $("audio"); let active = null, url = null, editing = null, request = 0;
 const meditationAudio = $("meditation-audio"); let meditationUrl = null, meditationRequest = 0;
 const meditationFileCache = new Map();
+function setupVolume(player, sliderId, muteId, storageKey, label) {
+    const slider = $(sliderId), mute = $(muteId);
+    const stored = Number(localStorage.getItem(storageKey));
+    player.volume = Number.isFinite(stored) ? Math.max(0, Math.min(1, stored)) : 0.8;
+    slider.value = String(Math.round(player.volume * 100));
+    let previousVolume = player.volume || 0.8;
+    function updateIcon() {
+        const isMuted = player.muted || player.volume === 0;
+        mute.textContent = isMuted ? "\u{1F507}" : player.volume < 0.5 ? "\u{1F509}" : "\u{1F50A}";
+        mute.setAttribute("aria-label", (isMuted ? "Unmute " : "Mute ") + label);
+        mute.title = isMuted ? "Unmute" : "Mute";
+    }
+    slider.oninput = () => {
+        player.volume = Number(slider.value) / 100;
+        player.muted = player.volume === 0;
+        if (player.volume > 0) previousVolume = player.volume;
+        localStorage.setItem(storageKey, String(player.volume)); updateIcon();
+    };
+    mute.onclick = () => {
+        if (player.muted || player.volume === 0) { player.muted = false; player.volume = previousVolume; slider.value = String(Math.round(previousVolume * 100)); }
+        else { previousVolume = player.volume; player.muted = true; }
+        localStorage.setItem(storageKey, String(player.volume)); updateIcon();
+    };
+    updateIcon();
+}
+setupVolume(audio, "volume", "mute", "alleluia-mass-volume", "Mass player");
+setupVolume(meditationAudio, "meditation-volume", "meditation-mute", "alleluia-meditation-volume", "meditation player");
 function formatTime(seconds) {
     if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
     const value = Math.floor(seconds);
