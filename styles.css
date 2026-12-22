@@ -1150,6 +1150,10 @@ dialog small {
     color: #203b39
 }
 
+.meditation-section h2.accent-strong {
+    color: #5c1e93;
+}
+
 .meditation-add {
     background: var(--ink);
     color: #fff
