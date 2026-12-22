@@ -56,10 +56,37 @@ function liturgy() {
     $("celebration").textContent = title; $("reflection").textContent = reflection; $("season").textContent = season;
     $("date").textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 }
+async function updateOfficialLiturgy() {
+    const today = new Date();
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const url = `https://www.liturgyoffice.org.uk/Calendar/${today.getFullYear()}/${monthNames[today.getMonth()]}.shtml`;
+    try {
+        const response = await fetch(url);
+        if (!response.ok) return;
+        const html = await response.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const rows = [...doc.querySelectorAll("tr")];
+        const row = rows.find(tr => {
+            const cells = [...tr.querySelectorAll("th, td")];
+            return cells.length >= 3 && Number(cells[1].textContent.trim()) === today.getDate();
+        });
+        if (!row) return;
+        const cells = [...row.querySelectorAll("th, td")];
+        const celebration = cells[2].textContent.replace(/\s+/g, " ").trim();
+        if (!celebration) return;
+        const season = celebration.match(/Advent|Christmas|Lent|Easter|Ordinary Time/i)?.[0] || $("season").textContent;
+        $("celebration").textContent = celebration;
+        $("season").textContent = season;
+        $("reflection").textContent = `Today the Church in England celebrates ${celebration}.`;
+    } catch (error) {
+        console.info("Using the built-in liturgical season while the official calendar is unavailable.", error);
+    }
+}
 document.getElementById("copyright-year").textContent = new Date().getFullYear();
 const audio = $("audio"); let active = null, url = null, editing = null, request = 0;
 const meditationAudio = $("meditation-audio"); let meditationUrl = null, meditationRequest = 0;
 const meditationFileCache = new Map();
+
 function setupVolume(player, sliderId, muteId, storageKey, label) {
     const slider = $(sliderId), mute = $(muteId);
     const stored = Number(localStorage.getItem(storageKey));
@@ -68,7 +95,8 @@ function setupVolume(player, sliderId, muteId, storageKey, label) {
     let previousVolume = player.volume || 0.8;
     function updateIcon() {
         const isMuted = player.muted || player.volume === 0;
-        mute.textContent = isMuted ? "\u{1F507}" : player.volume < 0.5 ? "\u{1F509}" : "\u{1F50A}";
+        const icon = isMuted ? "fa-volume-xmark" : player.volume < 0.5 ? "fa-volume-low" : "fa-volume-high";
+        mute.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i>`;
         mute.setAttribute("aria-label", (isMuted ? "Unmute " : "Mute ") + label);
         mute.title = isMuted ? "Unmute" : "Mute";
     }
@@ -134,12 +162,22 @@ function renderMeditation() {
     const root = $("meditation-list"); root.replaceChildren();
     const playlist = meditationSongs;
     $("meditation-count").textContent = `${playlist.length} ${playlist.length === 1 ? "song" : "songs"}`;
-    ["meditation-shuffle", "meditation-previous", "meditation-toggle", "meditation-next", "meditation-smart"].forEach(id => $(id).disabled = playlist.length === 0);
+    ["meditation-shuffle", "meditation-previous", "meditation-toggle", "meditation-next"].forEach(id => $(id).disabled = playlist.length === 0);
     if (!playlist.length) {
         const empty = document.createElement("p"); empty.className = "playlist-empty"; empty.textContent = "Your meditation playlist is empty. Add a hymn above."; root.append(empty); return;
     }
     playlist.forEach((song, index) => {
         const row = document.createElement("div"); row.className = "meditation-row" + (meditationQueue[meditationIndex] === song.id ? " is-current" : "");
+        row.tabIndex = 0;
+        row.setAttribute("role", "group");
+        row.setAttribute("aria-label", song.title + ". Press Enter or Space to play.");
+        row.onclick = event => { if (!event.target.closest("button")) startMeditation(song.id); };
+        row.onkeydown = event => {
+            if ((event.key === "Enter" || event.key === " ") && !event.target.closest("button")) {
+                event.preventDefault();
+                startMeditation(song.id);
+            }
+        };
         const number = document.createElement("span"); number.className = "meditation-number"; number.textContent = String(index + 1).padStart(2, "0");
         const info = document.createElement("div"); info.className = "meditation-song-info";
         const title = document.createElement("strong"); title.textContent = song.title;
@@ -163,12 +201,10 @@ function moveMeditationSong(index, direction) {
     saveMeditation(); renderMeditation();
 }
 function shuffledQueue(ids, smart = false) {
-    const remaining = [...ids], result = [];
-    while (remaining.length) {
-        const candidates = remaining;
-        const choice = candidates[Math.floor(Math.random() * candidates.length)];
-        result.push(choice);
-        remaining.splice(remaining.indexOf(choice), 1);
+    const result = [...ids];
+    for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
     }
     return result;
 }
@@ -179,7 +215,7 @@ function showMeditationSong(song, file, token, autoplay) {
     meditationAudio.pause(); if (meditationUrl) URL.revokeObjectURL(meditationUrl); meditationUrl = URL.createObjectURL(file); meditationAudio.src = meditationUrl;
     $("meditation-now").textContent = song.title; $("meditation-detail").textContent = song.composer || "Meditation hymn";
     $("meditation-status").textContent = autoplay ? "NOW PLAYING" : "READY TO PLAY";
-    $("meditation-toggle").textContent = "▶"; $("meditation-toggle").setAttribute("aria-label", "Play"); $("meditation-toggle").title = "Play";
+    $("meditation-toggle").innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>'; $("meditation-toggle").setAttribute("aria-label", "Play"); $("meditation-toggle").title = "Play";
     $("meditation-progress").disabled = true; $("meditation-progress").value = "0"; $("meditation-elapsed").textContent = "0:00"; $("meditation-duration").textContent = "0:00";
     renderMeditation();
     if (autoplay) meditationAudio.play().catch(error => { $("meditation-status").textContent = "TAP PLAY TO CONTINUE"; $("meditation-message").textContent = "The browser blocked automatic playback: " + error.message; });
@@ -196,10 +232,10 @@ function startMeditation(id, mode = "normal") {
     const ids = meditationSongs.map(song => song.id);
     if (!ids.length) return;
     meditationShuffle = mode !== "normal"; meditationSmart = mode === "smart";
-    $("meditation-shuffle").classList.toggle("is-active", meditationShuffle && !meditationSmart);
-    $("meditation-smart").classList.toggle("is-active", meditationSmart); $("meditation-smart").setAttribute("aria-pressed", String(meditationSmart));
+    $("meditation-shuffle").classList.toggle("is-active", meditationShuffle);
+    $("meditation-shuffle").setAttribute("aria-pressed", String(meditationShuffle));
     meditationQueue = meditationShuffle ? shuffledQueue(ids, meditationSmart) : [...ids];
-    for (const songId of ids) getFile(songId).then(file => { if (file) meditationFileCache.set(songId, file); }).catch(() => {});
+    for (const songId of ids) getFile(songId).then(file => { if (file) meditationFileCache.set(songId, file); }).catch(() => { });
     meditationIndex = meditationQueue.indexOf(id); if (meditationIndex < 0) meditationIndex = 0;
     renderMeditation(); loadMeditationSong(meditationQueue[meditationIndex]);
 }
@@ -248,8 +284,8 @@ async function play(s) {
         await audio.play();
     } catch (e) { $("status").textContent = "PLAYBACK ERROR"; $("detail").textContent = e.message; }
 }
-audio.onplay = () => { meditationAudio.pause(); $("status").textContent = "NOW PLAYING"; $("toggle").textContent = "Ⅱ"; $("toggle").setAttribute("aria-label", "Pause"); $("toggle").title = "Pause"; };
-audio.onpause = () => { if (!audio.ended) $("status").textContent = "PAUSED"; $("toggle").textContent = "▶"; $("toggle").setAttribute("aria-label", "Play"); $("toggle").title = "Play"; };
+audio.onplay = () => { meditationAudio.pause(); $("status").textContent = "NOW PLAYING"; $("toggle").innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Pause"); $("toggle").title = "Pause"; };
+audio.onpause = () => { if (!audio.ended) $("status").textContent = "PAUSED"; $("toggle").innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Play"); $("toggle").title = "Play"; };
 audio.onended = () => { $("status").textContent = "FINISHED"; };
 audio.ontimeupdate = updateTimeline;
 audio.onloadedmetadata = updateTimeline;
@@ -272,11 +308,11 @@ meditationAudio.addEventListener("loadedmetadata", () => {
 meditationAudio.addEventListener("play", () => {
     audio.pause();
     if (!meditationQueue.length) return;
-    $("meditation-status").textContent = "NOW PLAYING"; $("meditation-toggle").textContent = "Ⅱ"; $("meditation-toggle").setAttribute("aria-label", "Pause"); $("meditation-toggle").title = "Pause";
+    $("meditation-status").textContent = "NOW PLAYING"; $("meditation-toggle").innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i>'; $("meditation-toggle").setAttribute("aria-label", "Pause"); $("meditation-toggle").title = "Pause";
 });
 meditationAudio.addEventListener("pause", () => {
     if (!meditationQueue.length || meditationAudio.ended) return;
-    $("meditation-toggle").textContent = "▶"; $("meditation-toggle").setAttribute("aria-label", "Play"); $("meditation-toggle").title = "Play";
+    $("meditation-toggle").innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>'; $("meditation-toggle").setAttribute("aria-label", "Play"); $("meditation-toggle").title = "Play";
 });
 meditationAudio.addEventListener("ended", () => { if (meditationQueue.length) advanceMeditation(1); });
 $("meditation-toggle").onclick = async () => {
@@ -291,8 +327,23 @@ $("meditation-toggle").onclick = async () => {
 };
 $("meditation-previous").onclick = () => { if (meditationAudio.currentTime > 3) meditationAudio.currentTime = 0; else advanceMeditation(-1); };
 $("meditation-next").onclick = () => advanceMeditation(1);
-$("meditation-shuffle").onclick = () => startMeditation(meditationQueue[meditationIndex] || meditationSongs[0]?.id, meditationShuffle && !meditationSmart ? "normal" : "shuffle");
-$("meditation-smart").onclick = () => startMeditation(meditationQueue[meditationIndex] || meditationSongs[0]?.id, meditationSmart ? "normal" : "smart");
+$("meditation-shuffle").onclick = () => {
+    const currentId = meditationQueue[meditationIndex] || meditationSongs[0]?.id;
+    if (!currentId) return;
+    meditationShuffle = !meditationShuffle;
+    meditationSmart = false;
+    const ids = meditationSongs.map(song => song.id);
+    if (meditationShuffle) {
+        meditationQueue = [currentId, ...shuffledQueue(ids.filter(id => id !== currentId))];
+    } else {
+        const currentPosition = ids.indexOf(currentId);
+        meditationQueue = [...ids.slice(currentPosition), ...ids.slice(0, currentPosition)];
+    }
+    meditationIndex = 0;
+    $("meditation-shuffle").classList.toggle("is-active", meditationShuffle);
+    $("meditation-shuffle").setAttribute("aria-pressed", String(meditationShuffle));
+    renderMeditation();
+};
 $("meditation-progress").oninput = () => { if (Number.isFinite(meditationAudio.duration) && meditationAudio.duration > 0) { meditationAudio.currentTime = Number($("meditation-progress").value) / 1000 * meditationAudio.duration; $("meditation-elapsed").textContent = formatTime(meditationAudio.currentTime); } };
 $("toggle").onclick = async () => { if (audio.paused) { try { await audio.play(); } catch (error) { $("status").textContent = "PLAYBACK ERROR"; $("detail").textContent = error.message; } } else audio.pause(); };
 $("rewind").onclick = () => { if (Number.isFinite(audio.duration)) audio.currentTime = Math.max(0, audio.currentTime - 10); };
@@ -343,4 +394,5 @@ $("import").onchange = async () => {
         songs = incoming; save(); reset(); $("message").textContent = "Program imported.";
     } catch (e) { $("message").textContent = "Import failed: " + e.message; } finally { $("import").value = ""; }
 };
-liturgy(); render(); setInterval(liturgy, 60000);
+liturgy(); updateOfficialLiturgy(); render();
+setInterval(() => { liturgy(); updateOfficialLiturgy(); }, 60 * 60 * 1000);

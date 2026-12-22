@@ -3,23 +3,29 @@
 }
 
 :root {
-    --accent: #62437d;
-    --ink: #25212b;
-    --muted: #696373;
-    --paper: #f7f5f1
+    --accent: #278f83;
+    --accent-hover: #20796f;
+    --ink: #203b39;
+    --muted: #587b78;
+    --paper: #e8f6f3;
+    --surface: #f8fdfc;
+    --surface-soft: #dff2ee;
+    --line: #c8e2dd:
+    
 }
 
 body {
     margin: 0;
-    background: var(--paper);
+    /* background: var(--paper); */
+    background: #f1f2f2;
     color: var(--ink);
     font-family: Segoe UI, Arial, sans-serif
 }
 
 header {
     height: 78px;
-    background: #fff;
-    border-bottom: 1px solid #e5e0da;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -47,7 +53,7 @@ header {
 .disc {
     display: grid;
     place-items: center;
-    background: #30263b;
+    background: var(--accent);
     color: #fff;
     border-radius: 12px;
     width: 42px;
@@ -58,22 +64,52 @@ header {
 button,
 .import {
     cursor: pointer;
-    border: 1px solid #d8d2dc;
+    border: 1px solid var(--line);
     border-radius: 9px;
-    background: white;
+    background: var(--surface);
     color: var(--ink);
     padding: 10px 16px;
     font: 600 14px Segoe UI, Arial, sans-serif
 }
 
 button:hover {
-    background: #eee8f2
+    background: var(--surface-soft)
+}
+
+button.primary,
+button.play,
+button#export,
+.meditation-add,
+.player button,
+.meditation-toolbar .main-control {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+}
+
+.volume-control .volume-mute {
+    color: #278f83;
+}
+
+button.primary:hover,
+button.play:hover,
+button#export:hover,
+.meditation-add:hover,
+.player button:hover,
+.meditation-toolbar .main-control:hover {
+    background: #20796f;
+    border-color: #20796f
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: default
 }
 
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-    outline: 3px solid #9873bc;
+    outline: 3px solid #70bdb2;
     outline-offset: 2px
 }
 
@@ -94,8 +130,8 @@ main {
     position: relative;
     overflow: hidden;
     border-radius: 20px;
-    background: linear-gradient(115deg, #272031, var(--accent));
-    color: white;
+    background: linear-gradient(115deg, #203b39, #b7e3df);
+    color: #fff;
     padding: 36px 40px;
     min-height: 210px
 }
@@ -123,7 +159,7 @@ h2 {
     max-width: 690px;
     line-height: 1.55;
     margin: 0 0 18px;
-    color: #f0e9f4;
+    color: #fff;
     position: relative;
     z-index: 1
 }
@@ -135,10 +171,12 @@ h2 {
 }
 
 .tags span {
-    border: 1px solid #ffffff55;
+    border: 1px solid #cdf1ee;
     border-radius: 24px;
-    padding: 6px 12px;
-    font-size: 12px
+    padding: 6px 24px;
+    font-size: 0.875rem;
+    color: var(--ink);
+    background: #fff;
 }
 
 .ornament {
@@ -152,9 +190,9 @@ h2 {
 
 .player {
     margin-top: 15px;
-    background: #fff;
-    border: 1px solid #e2dce4;
-    box-shadow: 0 4px 16px #32223b0a;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 4px 16px #245b5310;
     border-radius: 15px;
     padding: 16px 20px;
     display: flex;
@@ -164,7 +202,7 @@ h2 {
 
 .disc {
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--ink);
     width: 49px;
     height: 49px
 }
@@ -203,7 +241,7 @@ h2 {
     height: 18px;
     margin: 0;
     padding: 0;
-    accent-color: var(--accent);
+    accent-color: #278f83;
     cursor: pointer
 }
 
@@ -227,8 +265,16 @@ h2 {
     gap: 5px
 }
 
-.mass-volume { width: 100%; justify-content: center }
-.mass-volume input[type="range"] { width: 170px; border: 0; background: transparent }
+.mass-volume {
+    width: 100%;
+    justify-content: center
+}
+
+.mass-volume input[type="range"] {
+    width: 170px;
+    border: 0;
+    background: transparent
+}
 
 .volume-control {
     display: flex;
@@ -243,6 +289,7 @@ h2 {
     padding: 0;
     border: 0;
     background: transparent;
+    color: #278f83;
     font-size: 18px
 }
 
@@ -251,7 +298,7 @@ h2 {
     height: 18px;
     margin: 0;
     padding: 0;
-    accent-color: var(--accent);
+    accent-color: #278f83;
     cursor: pointer
 }
 
@@ -261,6 +308,34 @@ h2 {
     background: var(--accent);
     color: white;
     border: 0
+}
+
+.player-controls button {
+    background: #203b39;
+    border-color: #203b39;
+}
+
+.player-controls button:hover {
+    background: #162c2a;
+    border-color: #162c2a;
+}
+
+.player-controls button:disabled {
+    background: #203b39;
+    border-color: #203b39;
+}
+
+.player button {
+    background: #203b39;
+    border-color: #203b39;
+}
+
+.player-controls input[type="range"] {
+    accent-color: #203b39;
+}
+
+.player input[type="range"] {
+    accent-color: #203b39;
 }
 
 .player button {
@@ -273,14 +348,14 @@ h2 {
 .player-controls button:first-child,
 .player-controls button:last-child {
     border-radius: 50%;
-    width: 42px;
-    height: 42px;
+    width: 34px;
+    height: 34px;
     font-size: 19px
 }
 
 .player-controls .main-control {
-    width: 50px;
-    height: 50px;
+    width: 60px;
+    height: 60px;
     font-size: 19px
 }
 
@@ -296,8 +371,16 @@ h2 {
     margin: 30px 0 14px
 }
 
+.sectionhead h2 {
+    margin: 0
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-weight: 700;
+    font-size: 2.4rem;
+}
+
 .sectionhead .eyebrow {
-    color: var(--accent)
+    color: var(--accent);
+    font-size: 0.875rem;
 }
 
 h2 {
@@ -311,8 +394,8 @@ h2 {
 }
 
 .group {
-    background: white;
-    border: 1px solid #e3dedb;
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: 15px;
     margin: 12px 0;
     overflow: hidden
@@ -322,8 +405,8 @@ h2 {
     font: 21px "Segoe UI", Arial, sans-serif;
     margin: 0;
     padding: 15px 20px;
-    background: #f0ecf1;
-    border-bottom: 1px solid #e3dedb;
+    background: var(--surface-soft);
+    border-bottom: 1px solid var(--line);
     display: flex;
     gap: 12px;
     align-items: center
@@ -368,53 +451,267 @@ h2 {
     padding: 8px 13px
 }
 
-.meditation-section { margin-top: 42px }
-.meditation-heading { margin-bottom: 14px }
+.meditation-section {
+    margin-top: 42px;
+    
+}
+
+.meditation-heading {
+    margin-bottom: 14px
+}
+
 .meditation-player {
-    display: flex; gap: 20px; align-items: center; padding: 22px;
-    border: 1px solid #e2dce4; border-radius: 16px;
-    background: linear-gradient(120deg, #fff, #f4f0f6); box-shadow: 0 4px 16px #32223b0a
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    padding: 22px;
+    border: 1px solid #e2dce4;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #fff, #f4f0f6);
+    /* box-shadow: 0 4px 16px #32223b0a */
 }
+
 .meditation-art {
-    flex: 0 0 96px; width: 96px; height: 96px; display: grid; place-items: center;
-    border-radius: 14px; background: linear-gradient(145deg, #30263b, var(--accent)); color: #fff; font-size: 45px
+    flex: 0 0 96px;
+    width: 96px;
+    height: 96px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #30263b, var(--accent));
+    color: #fff;
+    font-size: 45px
 }
-.meditation-main { flex: 1; min-width: 0 }
-.meditation-now small, .meditation-now strong, .meditation-now span { display: block }
-.meditation-now small { color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: 1.5px }
-.meditation-now strong { margin: 4px 0; font: 600 20px "Segoe UI", Arial, sans-serif }
-.meditation-now span { color: var(--muted); font-size: 12px }
-.meditation-timeline { margin-top: 12px }
-.meditation-volume { justify-content: center; width: min(100%, 390px); margin: 8px auto 0 }
-.meditation-volume .volume-mute { color: #487d76 }
-.meditation-volume input[type="range"] { width: min(330px, calc(100% - 42px)); border: 0; background: transparent; accent-color: #62b8ad }
-.meditation-toolbar { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px }
+
+.meditation-main {
+    flex: 1;
+    min-width: 0
+}
+
+.meditation-now small,
+.meditation-now strong,
+.meditation-now span {
+    display: block
+}
+
+.meditation-now small {
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px
+}
+
+.meditation-now strong {
+    margin: 4px 0;
+    font: 600 20px "Segoe UI", Arial, sans-serif
+}
+
+.meditation-now span {
+    color: var(--muted);
+    font-size: 12px
+}
+
+.meditation-timeline {
+    margin-top: 12px
+}
+
+.meditation-volume {
+    justify-content: center;
+    width: min(100%, 390px);
+    margin: 8px auto 0
+}
+
+.meditation-volume .volume-mute {
+    color: #487d76
+}
+
+.meditation-volume input[type="range"] {
+    width: min(330px, calc(100% - 42px));
+    border: 0;
+    background: transparent;
+    accent-color: #62b8ad
+}
+
+.meditation-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px
+}
+
+.meditation-controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    margin-top: 12px;
+}
+
+.meditation-controls-row .meditation-toolbar {
+    margin-top: 0;
+}
+
+.meditation-controls-row .meditation-volume {
+    width: 192px;
+    margin: 0;
+}
+
+.meditation-controls-row .meditation-volume input[type="range"] {
+    width: 112px;
+}
+
 .meditation-toolbar button {
-    min-width: 42px; height: 42px; padding: 0 12px; border: 1px solid #ded8e2;
-    border-radius: 22px; background: #fff; color: var(--ink); font-size: 16px
+    min-width: 42px;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #ded8e2;
+    border-radius: 22px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 16px
 }
-.meditation-toolbar .main-control { min-width: 50px; width: 50px; height: 50px; border: 0; background: var(--accent); color: #fff; font-size: 19px }
-.meditation-toolbar button.is-active { background: #eee8f2; color: var(--accent); border-color: var(--accent) }
-.meditation-toolbar .smart-button { font-size: 12px; font-weight: 700; white-space: nowrap }
-.meditation-toolbar button:disabled { opacity: .45; cursor: default }
-.meditation-list { margin-top: 12px; overflow: hidden; border: 1px solid #e3dedb; border-radius: 14px; background: #fff }
-.playlist-empty { margin: 0; padding: 22px; color: var(--muted); text-align: center; font-size: 14px }
-.meditation-row { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 9px 16px; border-bottom: 1px solid #eeeaf0 }
-.meditation-row:last-child { border-bottom: 0 }
-.meditation-row.is-current { background: #f7f3f9 }
-.meditation-number { width: 28px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums }
-.meditation-song-info { flex: 1; min-width: 0 }
-.meditation-song-info strong, .meditation-song-info span { display: block }
-.meditation-song-info strong { font-size: 14px }
-.meditation-song-info span { margin-top: 2px; color: var(--muted); font-size: 12px }
-.meditation-row .playlist-row-play, .meditation-row .playlist-remove {
-    display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; color: var(--accent)
+
+.meditation-toolbar .main-control {
+    min-width: 56px;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 19px
 }
-.meditation-row .playlist-remove { color: var(--muted); font-size: 20px }
-.meditation-row .playlist-edit, .meditation-row .playlist-order { display: grid; place-items: center; min-width: 34px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #aeb6b0; font-size: 17px }
-.meditation-row .playlist-edit:hover, .meditation-row .playlist-order:hover { background: #303832; color: #fff }
-.meditation-row .playlist-remove { font-size: 19px }
-.meditation-row button:disabled { opacity: .4; cursor: default }
+
+.meditation-toolbar button.is-active {
+    background: #d1eee8;
+    color: #203b39;
+    border-color: #278f83
+}
+
+.meditation-toolbar button:disabled {
+    opacity: .45;
+    cursor: default
+}
+
+.meditation-list {
+    margin-top: 12px;
+    overflow: hidden;
+    border: 1px solid #e3dedb;
+    border-radius: 14px;
+    background: #fff
+}
+
+.playlist-empty {
+    margin: 0;
+    padding: 22px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 14px
+}
+
+.meditation-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 60px;
+    padding: 9px 16px;
+    border-bottom: 1px solid #eeeaf0
+}
+
+.meditation-row[tabindex="0"] {
+    cursor: pointer;
+}
+
+.meditation-row[tabindex="0"]:hover {
+    background: #dff2ee;
+}
+
+.meditation-row[tabindex="0"]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.meditation-row:last-child {
+    border-bottom: 0
+}
+
+.meditation-row.is-current {
+    background: #f7f3f9
+}
+
+.meditation-number {
+    width: 28px;
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums
+}
+
+.meditation-song-info {
+    flex: 1;
+    min-width: 0
+}
+
+.meditation-song-info strong,
+.meditation-song-info span {
+    display: block
+}
+
+.meditation-song-info strong {
+    font-size: 14px
+}
+
+.meditation-song-info span {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 12px
+}
+
+.meditation-row .playlist-row-play,
+.meditation-row .playlist-remove {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--accent)
+}
+
+.meditation-row .playlist-remove {
+    color: var(--muted);
+    font-size: 20px
+}
+
+.meditation-row .playlist-edit,
+.meditation-row .playlist-order {
+    display: grid;
+    place-items: center;
+    min-width: 34px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #587b78;
+    font-size: 17px
+}
+
+.meditation-row .playlist-edit:hover,
+.meditation-row .playlist-order:hover {
+    background: #303832;
+    color: #fff
+}
+
+.meditation-row .playlist-remove {
+    font-size: 19px
+}
+
+.meditation-row button:disabled {
+    opacity: .4;
+    cursor: default
+}
 
 .play:disabled {
     background: #eee;
@@ -520,106 +817,506 @@ dialog small {
         font-size: 17px
     }
 
-    .meditation-player { align-items: flex-start; gap: 13px; padding: 14px }
-    .meditation-art { flex-basis: 55px; width: 55px; height: 55px; font-size: 28px }
-    .meditation-now strong { font-size: 16px }
-    .meditation-toolbar { flex-wrap: wrap; gap: 7px }
-    .meditation-toolbar button { min-width: 38px; height: 38px; padding: 0 9px }
-    .meditation-toolbar .main-control { min-width: 46px; width: 46px; height: 46px }
-    .meditation-row { gap: 9px; padding: 9px 10px }
-    .player { flex-wrap: wrap }
-    .player .track { flex-basis: calc(100% - 65px) }
-    .mass-control-stack { width: min(100%, 300px); flex-basis: 100%; margin: 4px auto 0 }
-    .mass-volume input[type="range"] { width: min(240px, calc(100% - 42px)) }
-    .meditation-volume { width: min(100%, 390px) }
+    .meditation-player {
+        align-items: flex-start;
+        gap: 13px;
+        padding: 14px
+    }
+
+    .meditation-art {
+        flex-basis: 55px;
+        width: 55px;
+        height: 55px;
+        font-size: 28px
+    }
+
+    .meditation-now strong {
+        font-size: 16px
+    }
+
+    .meditation-toolbar {
+        flex-wrap: wrap;
+        gap: 7px
+    }
+
+    .meditation-controls-row {
+        flex-wrap: wrap;
+        gap: 8px 12px;
+    }
+
+    .meditation-toolbar button {
+        min-width: 38px;
+        height: 38px;
+        padding: 0 9px
+    }
+
+    .meditation-toolbar .main-control {
+        min-width: 46px;
+        width: 46px;
+        height: 46px
+    }
+
+    .meditation-row {
+        gap: 9px;
+        padding: 9px 10px
+    }
+
+    .player {
+        flex-wrap: wrap
+    }
+
+    .player .track {
+        flex-basis: calc(100% - 65px)
+    }
+
+    .mass-control-stack {
+        width: min(100%, 300px);
+        flex-basis: 100%;
+        margin: 4px auto 0
+    }
+
+    .mass-volume input[type="range"] {
+        width: min(240px, calc(100% - 42px))
+    }
+
+    .meditation-volume {
+        width: min(100%, 390px)
+    }
 }
 
-.meditation-heading-actions { display: flex; align-items: center; gap: 14px }
-.meditation-add {
-    border: 0; border-radius: 24px; padding: 11px 17px; background: #1ed760; color: #101410;
-    font-size: 13px; font-weight: 700; transition: transform .15s ease, background .15s ease
+.meditation-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px
 }
-.meditation-add:hover { background: #42e77a; transform: scale(1.03) }
-.meditation-section { padding: 24px; border-radius: 20px; background: linear-gradient(145deg, #171b18, #101210); color: #f6f7f6 }
-.meditation-section .sectionhead .eyebrow { color: #a8d5b3 }
-.meditation-section .sectionhead>span { color: #b4b9b5 }
-.meditation-section h2 { color: #fff }
-.meditation-player { border-color: #343a35; background: linear-gradient(120deg, #242b25, #181d19); box-shadow: none }
-.meditation-art { background: linear-gradient(145deg, #276b40, #1ed760); color: #092312 }
-.meditation-now small { color: #8fe2a8 }
-.meditation-now span { color: #b5bcb7 }
-.meditation-section .timeline { color: #adb5af }
-.meditation-section .timeline input[type="range"] { accent-color: #1ed760 }
-.meditation-toolbar button { border-color: #454c46; background: #252b26; color: #e7ebe8 }
-.meditation-toolbar .main-control { background: #1ed760; color: #101410 }
-.meditation-toolbar .main-control:hover { background: #42e77a }
-.meditation-toolbar button.is-active { border-color: #1ed760; background: #203b29; color: #8fe2a8 }
-.meditation-toolbar .main-control.is-active { background: #1ed760; color: #101410 }
-.meditation-list { border-color: #303631; background: #181c19 }
-.meditation-section .playlist-empty { color: #acb4ad }
-.meditation-row { border-color: #2b302c }
-.meditation-row.is-current { background: #252e27 }
-.meditation-number { color: #a7afa9 }
-.meditation-song-info span { color: #aeb6b0 }
-.meditation-row .playlist-row-play, .meditation-row .playlist-remove { background: transparent; color: #c2cbc4 }
-.meditation-row .playlist-row-play:hover { color: #1ed760 }
-.meditation-row .playlist-remove:hover { color: #fff }
-.meditation-row .playlist-edit, .meditation-row .playlist-order { border-color: #414842; background: #252b26; color: #e7ebe8 }
-.meditation-dialog { width: min(480px, 94vw); padding: 0; overflow: hidden; border: 1px solid #38413a; border-radius: 18px; background: #181c19; color: #f6f7f6 }
-.meditation-dialog::backdrop { background: #080a08b8; backdrop-filter: blur(4px) }
-.meditation-form { padding: 26px }
-.meditation-dialog-heading .eyebrow { color: #8fe2a8 }
-.meditation-dialog-heading h2 { margin: 8px 0; color: #fff; font-size: 26px }
-.meditation-dialog-heading p { margin: 0 0 20px; color: #aeb6b0; font-size: 14px; line-height: 1.5 }
-.meditation-form label { margin: 14px 0; color: #e7ebe8 }
-.meditation-form input { border-color: #454c46; background: #252b26; color: #fff }
-.meditation-form input::file-selector-button { margin-right: 12px; padding: 8px 11px; border: 0; border-radius: 7px; background: #363e37; color: #fff; cursor: pointer }
-.meditation-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px }
-.meditation-dialog-actions button { border-radius: 24px; padding: 11px 18px }
-.meditation-dialog-actions .primary { margin: 0; border: 0; background: #1ed760; color: #101410 }
-#meditation-message { display: block; min-height: 18px; color: #aeb6b0; font-size: 13px }
+
+.meditation-add {
+    border: 0;
+    border-radius: 24px;
+    padding: 11px 17px;
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    transition: transform .15s ease, background .15s ease
+}
+
+.meditation-add:hover {
+    background: #35a99b;
+    transform: scale(1.03)
+}
+
+.meditation-section {
+    padding: 24px;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #effaf8, #dff3ef);
+    color: #203b39
+}
+
+.meditation-section .sectionhead .eyebrow {
+    color: #397f79
+}
+
+.meditation-section .sectionhead>span {
+    color: #587b78
+}
+
+.meditation-section h2 {
+    color: #2e203b
+}
+
+.meditation-player {
+    border-color: #c2e2dd;
+    background: linear-gradient(120deg, #e5f6f3, #d5eeea);
+    box-shadow: none
+}
+
+.meditation-art {
+    background: linear-gradient(145deg, #4da99e, #278f83);
+    color: #174742
+}
+
+.meditation-now small {
+    color: #347f76
+}
+
+.meditation-now span {
+    color: #587b78
+}
+
+.meditation-section .timeline {
+    color: #587b78
+}
+
+.meditation-section .timeline input[type="range"] {
+    accent-color: #278f83
+}
+
+.meditation-toolbar button {
+    border-color: #b8dcd6;
+    background: #f5fcfa;
+    color: #315d58
+}
+
+.meditation-toolbar .main-control {
+    background: #278f83;
+    color: #ffffff
+}
+
+.meditation-toolbar .main-control:hover {
+    background: #35a99b
+}
+
+.meditation-toolbar button.is-active {
+    border-color: #278f83;
+    background: #d1eee8;
+    color: #347f76
+}
+
+.meditation-toolbar .main-control.is-active {
+    background: #278f83;
+    color: #ffffff
+}
+
+.meditation-list {
+    border-color: #c2e2dd;
+    background: #effaf8
+}
+
+.meditation-section .playlist-empty {
+    color: #587b78
+}
+
+.meditation-row {
+    border-color: #dceeea
+}
+
+.meditation-row.is-current {
+    background: #e1f3ef
+}
+
+.meditation-number {
+    color: #63817d
+}
+
+.meditation-song-info span {
+    color: #587b78
+}
+
+.meditation-row .playlist-row-play,
+.meditation-row .playlist-remove {
+    background: transparent;
+    color: #487d76
+}
+
+.meditation-row .playlist-row-play:hover {
+    color: #278f83
+}
+
+.meditation-row .playlist-remove:hover {
+    color: #24554e
+}
+
+.meditation-row .playlist-edit,
+.meditation-row .playlist-order {
+    border-color: #c6e2dc;
+    background: #f5fcfa;
+    color: #315d58
+}
+
+.meditation-dialog {
+    width: min(480px, 94vw);
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #b8dcd6;
+    border-radius: 18px;
+    background: #effaf8;
+    color: #203b39
+}
+
+.meditation-dialog::backdrop {
+    background: #173d3970;
+    backdrop-filter: blur(4px)
+}
+
+.meditation-form {
+    padding: 26px
+}
+
+.meditation-dialog-heading .eyebrow {
+    color: #347f76
+}
+
+.meditation-dialog-heading h2 {
+    margin: 8px 0;
+    color: #203b39;
+    font-size: 26px
+}
+
+.meditation-dialog-heading p {
+    margin: 0 0 20px;
+    color: #587b78;
+    font-size: 14px;
+    line-height: 1.5
+}
+
+.meditation-form label {
+    margin: 14px 0;
+    color: #315d58
+}
+
+.meditation-form input {
+    border-color: #b8dcd6;
+    background: #f5fcfa;
+    color: #203b39
+}
+
+.meditation-form input::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 11px;
+    border: 0;
+    border-radius: 7px;
+    background: #d9efeb;
+    color: #315d58;
+    cursor: pointer
+}
+
+.meditation-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px
+}
+
+.meditation-dialog-actions button {
+    border-radius: 24px;
+    padding: 11px 18px
+}
+
+.meditation-dialog-actions .primary {
+    margin: 0;
+    border: 0;
+    background: #278f83;
+    color: #ffffff
+}
+
+#meditation-message {
+    display: block;
+    min-height: 18px;
+    color: #587b78;
+    font-size: 13px
+}
+
+.accent-strong {
+    color: #5c1e93;
+}
+
 @media(max-width:600px) {
-    .meditation-section { padding: 16px }
-    .meditation-heading-actions { align-items: flex-end; flex-direction: column-reverse; gap: 8px }
-    .meditation-add { padding: 9px 13px }
-    .meditation-form { padding: 20px }
+    .meditation-section {
+        padding: 16px
+    }
+
+    .meditation-heading-actions {
+        align-items: flex-end;
+        flex-direction: column-reverse;
+        gap: 8px
+    }
+
+    .meditation-add {
+        padding: 9px 13px
+    }
+
+    .meditation-form {
+        padding: 20px
+    }
 }
 
 /* Pastel turquoise meditation playlist theme */
-.meditation-section { background: linear-gradient(145deg, #effaf8, #dff3ef); color: #203b39 }
-.meditation-section .sectionhead .eyebrow { color: #397f79 }
-.meditation-section .sectionhead>span { color: #587b78 }
-.meditation-section h2 { color: #203b39 }
-.meditation-add { background: #9edbd2; color: #173d39 }
-.meditation-add:hover { background: #b7e7df }
-.meditation-player { border-color: #c2e2dd; background: linear-gradient(120deg, #e5f6f3, #d5eeea) }
-.meditation-art { background: linear-gradient(145deg, #77c8bd, #b3e5dc); color: #174742 }
-.meditation-now small { color: #347f76 }
-.meditation-now span { color: #587b78 }
-.meditation-section .timeline { color: #587b78 }
-.meditation-section .timeline input[type="range"] { accent-color: #62b8ad }
-.meditation-toolbar button { border-color: #b8dcd6; background: #f5fcfa; color: #315d58 }
-.meditation-toolbar .main-control { background: #72c6ba; color: #123a35 }
-.meditation-toolbar .main-control:hover { background: #8bd4ca }
-.meditation-toolbar button.is-active { border-color: #67bdb2; background: #d1eee8; color: #286c63 }
-.meditation-toolbar .main-control.is-active { background: #72c6ba; color: #123a35 }
-.meditation-list { border-color: #c2e2dd; background: #f5fcfa }
-.meditation-section .playlist-empty { color: #587b78 }
-.meditation-row { border-color: #dceeea }
-.meditation-row.is-current { background: #e1f3ef }
-.meditation-number, .meditation-song-info span { color: #63817d }
-.meditation-row .playlist-row-play, .meditation-row .playlist-remove { color: #487d76 }
-.meditation-row .playlist-row-play:hover { color: #228b7e }
-.meditation-row .playlist-remove:hover { color: #24554e }
-.meditation-row .playlist-edit, .meditation-row .playlist-order { border-color: #c6e2dc; background: transparent; color: #487d76 }
-.meditation-row .playlist-edit:hover, .meditation-row .playlist-order:hover { background: #d8f0eb; color: #24554e }
-.meditation-dialog { border-color: #b8dcd6; background: #effaf8; color: #203b39 }
-.meditation-dialog::backdrop { background: #173d3970; backdrop-filter: blur(4px) }
-.meditation-dialog-heading .eyebrow { color: #397f79 }
-.meditation-dialog-heading h2 { color: #203b39 }
-.meditation-dialog-heading p { color: #587b78 }
-.meditation-form label { color: #315d58 }
-.meditation-form input { border-color: #b8dcd6; background: #fbfefd; color: #203b39 }
-.meditation-form input::file-selector-button { background: #d9efeb; color: #315d58 }
-.meditation-dialog-actions .primary { background: #72c6ba; color: #123a35 }
-#meditation-message { color: #587b78 }
+.meditation-section {
+    background: #fffdfb;
+    color: #203b39;
+    box-shadow: 1px 4px 16px #245b5345;
+}
+
+.meditation-section .sectionhead .eyebrow {
+    color: #397f79
+}
+
+.meditation-section .sectionhead>span {
+    color: #587b78
+}
+
+.meditation-section h2 {
+    color: #203b39
+}
+
+.meditation-add {
+    background: var(--ink);
+    color: #fff
+}
+
+.meditation-add:hover {
+    background: #b7e7df
+}
+
+.meditation-player {
+    border-color: #c2e2dd;
+    background: linear-gradient(120deg, #e5f6f3, #d5eeea)
+}
+
+.meditation-art {
+    background: linear-gradient(145deg, #77c8bd, #b3e5dc);
+    color: #174742
+}
+
+.meditation-now small {
+    color: #347f76
+}
+
+.meditation-now span {
+    color: #587b78
+}
+
+.meditation-section .timeline {
+    color: #587b78
+}
+
+.meditation-section .timeline input[type="range"] {
+    accent-color: #62b8ad
+}
+
+.meditation-toolbar button {
+    border-color: #b8dcd6;
+    background: #f5fcfa;
+    color: #315d58
+}
+
+.meditation-toolbar .main-control {
+    background: var(--ink);
+    color: #fff
+}
+
+.meditation-toolbar .main-control:hover {
+    background: #8bd4ca
+}
+
+.meditation-toolbar button.is-active {
+    border-color: #67bdb2;
+    background: #d1eee8;
+    color: #286c63
+}
+
+.meditation-toolbar .main-control.is-active {
+    background: var(--ink);
+    color: #fff
+}
+
+.meditation-list {
+    border-color: #c2e2dd;
+    background: #f5fcfa
+}
+
+.meditation-section .playlist-empty {
+    color: #587b78
+}
+
+.meditation-row {
+    border-color: #dceeea
+}
+
+.meditation-row.is-current {
+    background: #e1f3ef
+}
+
+.meditation-number,
+.meditation-song-info span {
+    color: #63817d
+}
+
+.meditation-row .playlist-row-play,
+.meditation-row .playlist-remove {
+    color: #487d76
+}
+
+.meditation-row .playlist-row-play:hover {
+    color: #228b7e
+}
+
+.meditation-row .playlist-remove:hover {
+    color: #24554e
+}
+
+.meditation-row .playlist-edit,
+.meditation-row .playlist-order {
+    border-color: #c6e2dc;
+    background: transparent;
+    color: #487d76
+}
+
+.meditation-row .playlist-edit:hover,
+.meditation-row .playlist-order:hover {
+    background: #278f83;
+    color: #fff
+}
+
+.meditation-row .playlist-row-play:hover,
+.meditation-row .playlist-remove:hover {
+    background: #278f83;
+    color: #fff
+}
+
+.meditation-dialog {
+    border-color: #b8dcd6;
+    background: #effaf8;
+    color: #203b39
+}
+
+.meditation-dialog::backdrop {
+    background: #173d3970;
+    backdrop-filter: blur(4px)
+}
+
+.meditation-dialog-heading .eyebrow {
+    color: #397f79
+}
+
+.meditation-dialog-heading h2 {
+    color: #203b39
+}
+
+.meditation-dialog-heading p {
+    color: #587b78
+}
+
+.meditation-form label {
+    color: #315d58
+}
+
+.meditation-form input {
+    border-color: #b8dcd6;
+    background: #fbfefd;
+    color: #203b39
+}
+
+.meditation-form input::file-selector-button {
+    background: #d9efeb;
+    color: #315d58
+}
+
+.meditation-dialog-actions .primary {
+    background: var(--ink);
+    color: #fff
+}
+
+header,
+.hero,
+.player,
+.group,
+.meditation-section,
+dialog {
+    box-shadow: 1px 4px 16px #245b5345;
+}
+
+#meditation-message {
+    color: #587b78
+}
