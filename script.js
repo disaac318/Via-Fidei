@@ -32,6 +32,44 @@ function easter(y) {
     const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), v = h + l - 7 * m + 114;
     return day(y, Math.floor(v / 31) - 1, v % 31 + 1);
 }
+function dailyReflection(date, season) {
+    const reflections = {
+        Advent: [
+            "Stay awake in hope, making room in your heart for Christ.",
+            "Prepare the way of the Lord through patience, prayer, and kindness.",
+            "Let the promise of Christ's coming renew your hope today.",
+            "Watch for God's presence in the quiet moments of this day."
+        ],
+        Christmas: [
+            "The Word became flesh and made his home among us.",
+            "Receive the light of Christ and share it with someone today.",
+            "In the child of Bethlehem, God draws near to every home.",
+            "May the joy of Christ's birth bring peace to your heart."
+        ],
+        Lent: [
+            "Return to the Lord with a sincere heart and renewed trust.",
+            "Make space for prayer, generosity, and reconciliation today.",
+            "Walk with Christ in the desert, trusting God one step at a time.",
+            "Choose one small act of mercy and offer it with love."
+        ],
+        Easter: [
+            "Christ is risen; let hope take root in the choices you make today.",
+            "Carry the joy of the Resurrection into the lives you meet.",
+            "The risen Christ brings new life even into difficult places.",
+            "Give thanks for a sign of new life, however small, today."
+        ],
+        "Ordinary Time": [
+            "Meet Christ in the ordinary work and encounters of today.",
+            "Let the Gospel shape one choice you make today.",
+            "Offer your daily work and relationships to God with gratitude.",
+            "Make time to listen for God's voice in the middle of the day."
+        ]
+    };
+    const start = new Date(date.getFullYear(), 0, 0);
+    const dayNumber = Math.floor((date - start) / 86400000);
+    const options = reflections[season] || reflections["Ordinary Time"];
+    return options[(dayNumber - 1) % options.length];
+}
 function liturgy() {
     const now = new Date(), y = now.getFullYear(), today = day(y, now.getMonth(), now.getDate()), e = easter(y), a = day(y, 11, 25); a.setDate(a.getDate() - 21 - a.getDay());
     const same = (x, z) => x.getTime() === z.getTime();
@@ -53,6 +91,7 @@ function liturgy() {
         reflection = "We rejoice in the risen Christ and the new life of his Resurrection.";
     } else if (now.getDay() === 0) { title = "Sunday in Ordinary Time"; }
     document.documentElement.style.setProperty("--accent", color);
+    reflection = dailyReflection(now, season);
     $("celebration").textContent = title; $("reflection").textContent = reflection; $("season").textContent = season;
     $("date").textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 }
@@ -77,7 +116,7 @@ async function updateOfficialLiturgy() {
         const season = celebration.match(/Advent|Christmas|Lent|Easter|Ordinary Time/i)?.[0] || $("season").textContent;
         $("celebration").textContent = celebration;
         $("season").textContent = season;
-        $("reflection").textContent = `Today the Church in England celebrates ${celebration}.`;
+        $("reflection").textContent = dailyReflection(today, season);
     } catch (error) {
         console.info("Using the built-in liturgical season while the official calendar is unavailable.", error);
     }
@@ -395,4 +434,24 @@ $("import").onchange = async () => {
     } catch (e) { $("message").textContent = "Import failed: " + e.message; } finally { $("import").value = ""; }
 };
 liturgy(); updateOfficialLiturgy(); render();
-setInterval(() => { liturgy(); updateOfficialLiturgy(); }, 60 * 60 * 1000);
+const liturgyDateKeyFor = date => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+let liturgyDateKey = liturgyDateKeyFor(new Date());
+function refreshLiturgyIfDateChanged() {
+    const todayKey = liturgyDateKeyFor(new Date());
+    if (todayKey === liturgyDateKey) return;
+    liturgyDateKey = todayKey;
+    liturgy();
+    updateOfficialLiturgy();
+}
+function scheduleLiturgyRefresh() {
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    setTimeout(() => {
+        refreshLiturgyIfDateChanged();
+        scheduleLiturgyRefresh();
+    }, midnight.getTime() - now.getTime() + 1000);
+}
+scheduleLiturgyRefresh();
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshLiturgyIfDateChanged();
+});

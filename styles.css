@@ -11,7 +11,6 @@
     --surface: #f8fdfc;
     --surface-soft: #dff2ee;
     --line: #c8e2dd:
-    
 }
 
 body {
@@ -46,14 +45,14 @@ header {
 .track span {
     display: block;
     font: 12px Segoe UI, Arial, sans-serif;
-    color: var(--muted)
+    color: var(--ink)
 }
 
 .mark,
 .disc {
     display: grid;
     place-items: center;
-    background: var(--accent);
+    background: var(--ink);
     color: #fff;
     border-radius: 12px;
     width: 42px;
@@ -372,8 +371,7 @@ h2 {
 }
 
 .sectionhead h2 {
-    margin: 0
-    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0 font-family: "Segoe UI", Arial, sans-serif;
     font-weight: 700;
     font-size: 2.4rem;
 }
@@ -453,7 +451,7 @@ h2 {
 
 .meditation-section {
     margin-top: 42px;
-    
+
 }
 
 .meditation-heading {
