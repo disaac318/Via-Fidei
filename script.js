@@ -181,7 +181,16 @@ function render() {
             const list = songs.filter(s => s.part === p);
             (list.length ? list : [null]).forEach(s => {
                 const row = document.createElement("div"); row.className = "row";
-                const part = document.createElement("div"); part.className = "part"; part.textContent = p;
+                const part = document.createElement("div"); part.className = "part";
+                const partName = document.createElement("span"); partName.textContent = p; part.append(partName);
+                if (p === "Lamb of God") {
+                    const note = document.createElement("small"); note.className = "part-badge";
+                    note.textContent = "right after Our Father..."; part.append(note);
+                }
+                if (p.includes("Prayer")) {
+                    const badge = document.createElement("small"); badge.className = "part-badge";
+                    badge.textContent = "After Doxology"; part.append(badge);
+                }
                 const info = document.createElement("div"); info.className = "song";
                 const b = document.createElement("b"); b.textContent = s ? s.title : "No song assigned"; info.append(b);
                 if (s) info.append(document.createTextNode(s.composer || "Audio program"));
@@ -310,6 +319,7 @@ function openMeditationForm(song = null) {
 $("open-meditation-form").onclick = () => openMeditationForm();
 $("cancel-meditation").onclick = () => { editingMeditationId = null; $("meditation-dialog").close(); };
 async function play(s) {
+    openPlayer();
     const token = ++request;
     try {
         const file = await getFile(s.id); if (token !== request) return;
@@ -323,9 +333,67 @@ async function play(s) {
         await audio.play();
     } catch (e) { $("status").textContent = "PLAYBACK ERROR"; $("detail").textContent = e.message; }
 }
-audio.onplay = () => { meditationAudio.pause(); $("status").textContent = "NOW PLAYING"; $("toggle").innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Pause"); $("toggle").title = "Pause"; };
-audio.onpause = () => { if (!audio.ended) $("status").textContent = "PAUSED"; $("toggle").innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Play"); $("toggle").title = "Play"; };
-audio.onended = () => { $("status").textContent = "FINISHED"; };
+const playerDialog = $("player-dialog");
+const closePlayerButton = $("close-player");
+let playerCloseTimer;
+function openPlayer() {
+    clearTimeout(playerCloseTimer);
+    playerDialog.classList.remove("closing");
+    if (!playerDialog.open) {
+        playerDialog.classList.remove("is-positioned");
+        playerDialog.style.left = "50%";
+        playerDialog.style.top = "50%";
+        playerDialog.style.right = "auto";
+        playerDialog.style.bottom = "auto";
+        playerDialog.show();
+    }
+    playerDialog.classList.add("is-draggable");
+    closePlayerButton.hidden = true;
+}
+let dragState = null;
+playerDialog.addEventListener("pointerdown", event => {
+    if (event.target.closest("button, input, audio")) return;
+    const rect = playerDialog.getBoundingClientRect();
+    dragState = { pointerId: event.pointerId, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top };
+    playerDialog.classList.add("is-positioned");
+    playerDialog.style.left = `${rect.left}px`;
+    playerDialog.style.top = `${rect.top}px`;
+    playerDialog.classList.add("is-dragging");
+    playerDialog.setPointerCapture(event.pointerId);
+});
+playerDialog.addEventListener("pointermove", event => {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    const margin = 32;
+    const maxX = Math.max(margin, window.innerWidth - playerDialog.offsetWidth - margin);
+    const maxY = Math.max(margin, window.innerHeight - playerDialog.offsetHeight - margin);
+    const x = Math.max(margin, Math.min(maxX, event.clientX - dragState.offsetX));
+    const y = Math.max(margin, Math.min(maxY, event.clientY - dragState.offsetY));
+    playerDialog.style.left = `${x}px`;
+    playerDialog.style.top = `${y}px`;
+});
+function stopPlayerDrag(event) {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    dragState = null;
+    playerDialog.classList.remove("is-dragging");
+}
+playerDialog.addEventListener("pointerup", stopPlayerDrag);
+playerDialog.addEventListener("pointercancel", stopPlayerDrag);
+function closePlayerWithFade() {
+    clearTimeout(playerCloseTimer);
+    playerDialog.classList.add("closing");
+    playerCloseTimer = setTimeout(() => {
+        playerDialog.close();
+        playerDialog.classList.remove("closing");
+    }, 3000);
+}
+closePlayerButton.onclick = () => {
+    clearTimeout(playerCloseTimer);
+    playerDialog.close();
+    playerDialog.classList.remove("closing");
+};
+audio.onplay = () => { meditationAudio.pause(); openPlayer(); playerDialog.classList.add("is-playing"); $("status").textContent = "NOW PLAYING"; $("toggle").innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Pause"); $("toggle").title = "Pause"; };
+audio.onpause = () => { playerDialog.classList.remove("is-playing"); if (!audio.ended) $("status").textContent = "PAUSED"; $("toggle").innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Play"); $("toggle").title = "Play"; if (playerDialog.open) closePlayerButton.hidden = false; };
+audio.onended = () => { playerDialog.classList.remove("is-playing"); $("status").textContent = "FINISHED"; closePlayerWithFade(); };
 audio.ontimeupdate = updateTimeline;
 audio.onloadedmetadata = updateTimeline;
 $("progress").oninput = () => {
