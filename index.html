@@ -26,35 +26,38 @@
         </section>
 
         <dialog id="player-dialog" class="player-dialog" aria-label="Music player">
-            <button id="close-player" class="player-close" type="button" aria-label="Close player" title="Close player" hidden>×</button>
-        <section class="player" aria-label="Music player">
-            <div class="disc">♫</div>
-            <div class="track"><small id="status">PLAYER READY</small><strong id="now">Select a song to
-                    play</strong><span id="detail">Your Mass music program</span>
-                <div class="timeline">
-                    <span id="elapsed">0:00</span>
-                    <input id="progress" type="range" min="0" max="1000" value="0" disabled aria-label="Song progress">
-                    <span id="duration">0:00</span>
+            <button id="close-player" class="player-close" type="button" aria-label="Close player" title="Close player"
+                hidden>×</button>
+            <section class="player" aria-label="Music player">
+                <div class="disc">♫</div>
+                <div class="track"><small id="status">PLAYER READY</small><strong id="now">Select a song to
+                        play</strong><span id="detail">Your Mass music program</span>
+                    <div class="timeline">
+                        <span id="elapsed">0:00</span>
+                        <input id="progress" type="range" min="0" max="1000" value="0" disabled
+                            aria-label="Song progress">
+                        <span id="duration">0:00</span>
+                    </div>
                 </div>
-            </div>
-            <div class="mass-control-stack">
-                <div class="player-controls" aria-label="Audio controls">
-                    <button id="rewind" class="skip-button" disabled aria-label="Back 10 seconds"
-                        title="Back 10 seconds"><span class="skip-icon" aria-hidden="true"><i
-                                class="fa-solid fa-backward"></i></span></button>
-                    <button id="toggle" class="main-control" disabled aria-label="Play" title="Play"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
-                    <button id="forward" class="skip-button" disabled aria-label="Forward 10 seconds"
-                        title="Forward 10 seconds"><span class="skip-icon" aria-hidden="true"><i
-                                class="fa-solid fa-forward"></i></span></button>
+                <div class="mass-control-stack">
+                    <div class="player-controls" aria-label="Audio controls">
+                        <button id="rewind" class="skip-button" disabled aria-label="Back 10 seconds"
+                            title="Back 10 seconds"><span class="skip-icon" aria-hidden="true"><i
+                                    class="fa-solid fa-backward"></i></span></button>
+                        <button id="toggle" class="main-control" disabled aria-label="Play" title="Play"><i
+                                class="fa-solid fa-play" aria-hidden="true"></i></button>
+                        <button id="forward" class="skip-button" disabled aria-label="Forward 10 seconds"
+                            title="Forward 10 seconds"><span class="skip-icon" aria-hidden="true"><i
+                                    class="fa-solid fa-forward"></i></span></button>
+                    </div>
+                    <div class="volume-control" aria-label="Mass player volume">
+                        <button id="mute" class="volume-mute" type="button" aria-label="Mute Mass player"
+                            title="Mute"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
+                        <input id="volume" type="range" min="0" max="100" value="80" aria-label="Mass player volume">
+                    </div>
                 </div>
-                <div class="volume-control" aria-label="Mass player volume">
-                    <button id="mute" class="volume-mute" type="button" aria-label="Mute Mass player"
-                        title="Mute"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
-                    <input id="volume" type="range" min="0" max="100" value="80" aria-label="Mass player volume">
-                </div>
-            </div>
-            <audio id="audio" preload="metadata"></audio>
-        </section>
+                <audio id="audio" preload="metadata"></audio>
+            </section>
         </dialog>
 
         <div class="sectionhead">
@@ -87,17 +90,21 @@
                     <div class="meditation-controls-row">
                         <div class="meditation-toolbar">
                             <button id="meditation-shuffle" class="icon-button" type="button" disabled
-                                aria-label="Shuffle playlist" aria-pressed="false" title="Shuffle playlist"><i class="fa-solid fa-shuffle" aria-hidden="true"></i></button>
+                                aria-label="Shuffle playlist" aria-pressed="false" title="Shuffle playlist"><i
+                                    class="fa-solid fa-shuffle" aria-hidden="true"></i></button>
                             <button id="meditation-previous" class="icon-button" type="button" disabled
-                                aria-label="Previous song" title="Previous song"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
+                                aria-label="Previous song" title="Previous song"><i class="fa-solid fa-backward-step"
+                                    aria-hidden="true"></i></button>
                             <button id="meditation-toggle" class="main-control" type="button" disabled aria-label="Play"
                                 title="Play"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
-                            <button id="meditation-next" class="icon-button" type="button" disabled aria-label="Next song"
-                                title="Next song"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>
+                            <button id="meditation-next" class="icon-button" type="button" disabled
+                                aria-label="Next song" title="Next song"><i class="fa-solid fa-forward-step"
+                                    aria-hidden="true"></i></button>
                         </div>
                         <div class="volume-control meditation-volume" aria-label="Meditation player volume">
                             <button id="meditation-mute" class="volume-mute" type="button"
-                                aria-label="Mute meditation player" title="Mute"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
+                                aria-label="Mute meditation player" title="Mute"><i class="fa-solid fa-volume-high"
+                                    aria-hidden="true"></i></button>
                             <input id="meditation-volume" type="range" min="0" max="100" value="80"
                                 aria-label="Meditation player volume">
                         </div>

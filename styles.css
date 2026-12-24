@@ -10,7 +10,7 @@
     --paper: #e8f6f3;
     --surface: #f8fdfc;
     --surface-soft: #dff2ee;
-    --line: #c8e2dd:
+    --line: #c8e2dd;
 }
 
 body {
@@ -195,7 +195,7 @@ h2 {
     border-radius: 15px;
     padding: 28px 56px 41px;
     display: flex;
-    gap: 15px;
+    gap: 35px;
     align-items: center
 }
 
@@ -277,11 +277,11 @@ h2 {
 .disc {
     border-radius: 50%;
     background: var(--ink);
-    width: 49px;
-    height: 49px;
-    min-width: 49px;
-    min-height: 49px;
-    flex: 0 0 49px;
+    width: 56.35px;
+    height: 56.35px;
+    min-width: 56.35px;
+    min-height: 56.35px;
+    flex: 0 0 56.35px;
     aspect-ratio: 1;
 }
 
@@ -335,7 +335,7 @@ h2 {
 .player-controls {
     display: flex;
     align-items: center;
-    gap: 8px
+    gap: 18px
 }
 
 .mass-control-stack {
@@ -362,7 +362,7 @@ h2 {
     display: flex;
     align-items: center;
     gap: 7px;
-    min-width: 110px
+    min-width: 160px
 }
 
 .volume-control .volume-mute {
@@ -376,7 +376,7 @@ h2 {
 }
 
 .volume-control input[type="range"] {
-    width: 78px;
+    width: 120px;
     height: 18px;
     margin: 0;
     padding: 0;
@@ -454,7 +454,8 @@ h2 {
 }
 
 .sectionhead h2 {
-    margin: 0 font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
     font-weight: 700;
     font-size: 2.4rem;
 }
@@ -563,7 +564,7 @@ h2 {
 
 .meditation-player {
     display: flex;
-    gap: 20px;
+    gap: 22px;
     align-items: center;
     padding: 22px;
     border: 1px solid #e2dce4;
@@ -576,6 +577,7 @@ h2 {
     flex: 0 0 96px;
     width: 96px;
     height: 96px;
+    margin-left: 24px;
     display: grid;
     place-items: center;
     border-radius: 14px;
@@ -586,7 +588,8 @@ h2 {
 
 .meditation-main {
     flex: 1;
-    min-width: 0
+    min-width: 0;
+    margin-right: 20px;
 }
 
 .meditation-now small,
@@ -624,6 +627,13 @@ h2 {
 
 .meditation-volume .volume-mute {
     color: #487d76
+}
+
+@media (prefers-color-scheme: dark) {
+    .player .volume-control .volume-mute,
+    .player .volume-control .volume-mute i {
+        color: #8fe3d8;
+    }
 }
 
 .meditation-volume input[type="range"] {
