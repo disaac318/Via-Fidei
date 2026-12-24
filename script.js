@@ -209,6 +209,7 @@ function saveMeditation() { localStorage.setItem("alleluia-meditation-songs", JS
 function renderMeditation() {
     const root = $("meditation-list"); root.replaceChildren();
     const playlist = meditationSongs;
+    if (playlist.length && !meditationQueue.length) meditationQueue = playlist.map(song => song.id);
     $("meditation-count").textContent = `${playlist.length} ${playlist.length === 1 ? "song" : "songs"}`;
     ["meditation-shuffle", "meditation-previous", "meditation-toggle", "meditation-next"].forEach(id => $(id).disabled = playlist.length === 0);
     if (!playlist.length) {
