@@ -214,6 +214,19 @@ function render() {
                     const badge = document.createElement("small"); badge.className = "part-badge";
                     badge.textContent = "The priest invites to say Our Father"; part.append(badge);
                 }
+                if (p.includes("Memorial Acclamation")) {
+                    const badge = document.createElement("small"); badge.className = "part-badge";
+                    badge.textContent = "The priest says 'The mystery of faith'"; part.append(badge);
+                }
+                if (p.includes("Holy, Holy (Sanctus)")) {
+                    const badge = document.createElement("small"); badge.className = "part-badge";
+                    badge.textContent = "The priest invites to sing the Sanctus"; part.append(badge);
+                }
+                 if (p.includes("Recessional Hymn")) {
+                    const badge = document.createElement("small"); badge.className = "part-badge";
+                    badge.textContent = "right after the final blessing"; part.append(badge);
+                }
+
                 const info = document.createElement("div"); info.className = "song";
                 const b = document.createElement("b"); b.textContent = s ? s.title : "No song assigned"; info.append(b);
                 if (s) info.append(document.createTextNode(s.composer || "Audio program"));
