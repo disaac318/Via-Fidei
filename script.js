@@ -11,6 +11,7 @@ const parts = groups.flatMap(g => g[1]);
 const samples = ["O Come, O Come, Emmanuel", "Kyrie eleison", "Responsorial Psalm", "Gospel Acclamation", "The Lord’s Prayer", "Lamb of God"];
 let songs = [];
 try { songs = JSON.parse(localStorage.getItem("alleluia-songs")) || []; } catch { }
+const playedSongIds = new Set();
 if (!localStorage.getItem("alleluia-initialized")) {
     songs = [0, 1, 2, 3, 4, 5].map((n) => ({ id: crypto.randomUUID(), part: [parts[0], parts[1], parts[3], parts[4], parts[9], parts[10]][n], title: samples[n], composer: "Sample title", notes: "" }));
     localStorage.setItem("alleluia-songs", JSON.stringify(songs)); localStorage.setItem("alleluia-initialized", "1");
@@ -125,12 +126,20 @@ document.getElementById("copyright-year").textContent = new Date().getFullYear()
 const audio = $("audio"); let active = null, url = null, editing = null, request = 0;
 const meditationAudio = $("meditation-audio"); let meditationUrl = null, meditationRequest = 0;
 const meditationFileCache = new Map();
+function updateSliderFill(slider) {
+    const min = Number(slider.min) || 0;
+    const max = Number(slider.max) || 100;
+    const value = Number(slider.value) || 0;
+    const percent = Math.max(0, Math.min(100, (value - min) / (max - min) * 100));
+    slider.style.setProperty("--slider-fill", `${percent}%`);
+}
 
 function setupVolume(player, sliderId, muteId, storageKey, label) {
     const slider = $(sliderId), mute = $(muteId);
     const stored = Number(localStorage.getItem(storageKey));
     player.volume = Number.isFinite(stored) ? Math.max(0, Math.min(1, stored)) : 0.8;
     slider.value = String(Math.round(player.volume * 100));
+    updateSliderFill(slider);
     let previousVolume = player.volume || 0.8;
     function updateIcon() {
         const isMuted = player.muted || player.volume === 0;
@@ -141,12 +150,13 @@ function setupVolume(player, sliderId, muteId, storageKey, label) {
     }
     slider.oninput = () => {
         player.volume = Number(slider.value) / 100;
+        updateSliderFill(slider);
         player.muted = player.volume === 0;
         if (player.volume > 0) previousVolume = player.volume;
         localStorage.setItem(storageKey, String(player.volume)); updateIcon();
     };
     mute.onclick = () => {
-        if (player.muted || player.volume === 0) { player.muted = false; player.volume = previousVolume; slider.value = String(Math.round(previousVolume * 100)); }
+        if (player.muted || player.volume === 0) { player.muted = false; player.volume = previousVolume; slider.value = String(Math.round(previousVolume * 100)); updateSliderFill(slider); }
         else { previousVolume = player.volume; player.muted = true; }
         localStorage.setItem(storageKey, String(player.volume)); updateIcon();
     };
@@ -164,10 +174,11 @@ function updateTimeline() {
     $("elapsed").textContent = formatTime(audio.currentTime);
     if (Number.isFinite(duration) && duration > 0) {
         progress.value = String(Math.round(audio.currentTime / duration * 1000));
+        updateSliderFill(progress);
         progress.disabled = false;
         $("duration").textContent = formatTime(duration);
     } else {
-        progress.value = "0"; progress.disabled = true;
+        progress.value = "0"; updateSliderFill(progress); progress.disabled = true;
         $("duration").textContent = "0:00";
     }
 }
@@ -185,16 +196,33 @@ function render() {
                 const partName = document.createElement("span"); partName.textContent = p; part.append(partName);
                 if (p === "Lamb of God") {
                     const note = document.createElement("small"); note.className = "part-badge";
-                    note.textContent = "right after Our Father..."; part.append(note);
+                    note.textContent = "right after offer of peace..."; part.append(note);
+                }
+                  if (p === "Offertory") {
+                    const note = document.createElement("small"); note.className = "part-badge";
+                    note.textContent = "right after the prayer of the priest after prayer of the faithful..."; part.append(note);
+                }
+                if (p === "Gloria") {
+                    const note = document.createElement("small"); note.className = "part-badge";
+                    note.textContent = "Priest invites to sing the Gloria."; part.append(note);
+                }
+                if (p === "Gospel Acclamation") {
+                    const note = document.createElement("small"); note.className = "part-badge";
+                    note.textContent = "Play right after the second reading."; part.append(note);
                 }
                 if (p.includes("Prayer")) {
                     const badge = document.createElement("small"); badge.className = "part-badge";
-                    badge.textContent = "After Doxology"; part.append(badge);
+                    badge.textContent = "The priest invites to say Our Father"; part.append(badge);
                 }
                 const info = document.createElement("div"); info.className = "song";
                 const b = document.createElement("b"); b.textContent = s ? s.title : "No song assigned"; info.append(b);
                 if (s) info.append(document.createTextNode(s.composer || "Audio program"));
                 const btn = document.createElement("button"); btn.className = "play"; btn.textContent = s && s.hasAudio ? "▶ Play" : "Add audio"; btn.setAttribute("aria-label", s ? "Play " + s.title : "Add audio for " + p);
+                if (s && s.hasAudio && playedSongIds.has(s.id)) {
+                    btn.classList.add("is-played");
+                    btn.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Played';
+                    btn.setAttribute("aria-label", s.title + " has been played. Play again");
+                }
                 if (s && s.hasAudio) { ready++; btn.onclick = () => play(s); } else btn.onclick = () => openEditor(s, p);
                 row.append(part, info, btn);
                 group.append(row);
@@ -341,12 +369,16 @@ function openPlayer() {
     clearTimeout(playerCloseTimer);
     playerDialog.classList.remove("closing");
     if (!playerDialog.open) {
+        playerDialog.classList.remove("is-visible");
         playerDialog.classList.remove("is-positioned");
         playerDialog.style.left = "50%";
         playerDialog.style.top = "50%";
         playerDialog.style.right = "auto";
         playerDialog.style.bottom = "auto";
         playerDialog.show();
+        requestAnimationFrame(() => playerDialog.classList.add("is-visible"));
+    } else {
+        playerDialog.classList.add("is-visible");
     }
     playerDialog.classList.add("is-draggable");
     closePlayerButton.hidden = true;
@@ -384,22 +416,29 @@ function closePlayerWithFade() {
     playerDialog.classList.add("closing");
     playerCloseTimer = setTimeout(() => {
         playerDialog.close();
-        playerDialog.classList.remove("closing");
+        playerDialog.classList.remove("closing", "is-visible");
     }, 3000);
 }
 closePlayerButton.onclick = () => {
     clearTimeout(playerCloseTimer);
     playerDialog.close();
-    playerDialog.classList.remove("closing");
+    playerDialog.classList.remove("closing", "is-visible");
 };
 audio.onplay = () => { meditationAudio.pause(); openPlayer(); playerDialog.classList.add("is-playing"); $("status").textContent = "NOW PLAYING"; $("toggle").innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Pause"); $("toggle").title = "Pause"; };
 audio.onpause = () => { playerDialog.classList.remove("is-playing"); if (!audio.ended) $("status").textContent = "PAUSED"; $("toggle").innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Play"); $("toggle").title = "Play"; if (playerDialog.open) closePlayerButton.hidden = false; };
-audio.onended = () => { playerDialog.classList.remove("is-playing"); $("status").textContent = "FINISHED"; closePlayerWithFade(); };
+audio.onended = () => {
+    if (active) {
+        playedSongIds.add(active.id);
+        render();
+    }
+    playerDialog.classList.remove("is-playing"); $("status").textContent = "FINISHED"; closePlayerWithFade();
+};
 audio.ontimeupdate = updateTimeline;
 audio.onloadedmetadata = updateTimeline;
 $("progress").oninput = () => {
     if (Number.isFinite(audio.duration) && audio.duration > 0) {
         audio.currentTime = Number($("progress").value) / 1000 * audio.duration;
+        updateSliderFill($("progress"));
         $("elapsed").textContent = formatTime(audio.currentTime);
     }
 };

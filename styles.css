@@ -213,8 +213,11 @@ h2 {
     background: transparent;
     box-shadow: none;
     overflow: visible;
+    opacity: 0;
+    transition: opacity 3s ease;
 }
 
+.player-dialog.is-visible { opacity: 1; }
 .player-dialog[open] { display: block; }
 .player-dialog.is-positioned { transform: none; }
 .player-dialog::backdrop { background: transparent; }
@@ -228,13 +231,14 @@ h2 {
     --line: #3b514a;
 }
 .player-dialog.is-playing .player {
-    background: #278f83;
-    border-color: #20796f;
+    background: #7B3FA1;
+    border-color: #7B3FA1;
     color: #fff;
     box-shadow: 0 8px 28px #0006;
 }
 .player-dialog.is-playing .disc { color: #17221f; }
 .player-dialog.is-playing .track small { color: #d9ebe5; }
+.player-dialog.is-playing #status { color: #FFD700; }
 .player-dialog.is-playing .player-close { color: var(--ink); }
 .player-dialog.is-playing .player .track span { color: #fff; }
 .player-dialog.is-playing .player .timeline { color: #e6f5f1; }
@@ -256,7 +260,6 @@ h2 {
 }
 .player-dialog.closing {
     opacity: 0;
-    transition: opacity 3s ease;
 }
 @media (max-width: 600px) {
     .player-dialog.is-draggable .player {
@@ -407,6 +410,17 @@ h2 {
     border-color: #203b39;
 }
 
+.player-dialog.is-playing .player-controls button {
+    background: #fff;
+    border-color: #fff;
+    color: #203b39;
+}
+
+.player-dialog.is-playing .player-controls button:hover {
+    background: #e8f6f3;
+    border-color: #e8f6f3;
+}
+
 .player button {
     background: #203b39;
     border-color: #203b39;
@@ -418,6 +432,49 @@ h2 {
 
 .player input[type="range"] {
     accent-color: #203b39;
+}
+
+.player-dialog.is-playing .player input[type="range"] {
+    appearance: none;
+    height: 6px;
+    border-radius: 999px;
+    background: #fff;
+}
+
+.player-dialog.is-playing .player input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, #b2eedf 0 var(--slider-fill, 0%), #fff var(--slider-fill, 0%) 100%);
+}
+
+.player-dialog.is-playing .player input[type="range"]::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: #fff;
+}
+
+.player-dialog.is-playing .player input[type="range"]::-moz-range-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: #b2eedf;
+}
+
+.player-dialog.is-playing .player input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 12px;
+    margin-top: -3px;
+    border: 0;
+    border-radius: 999px;
+    background: #00695C;
+}
+
+.player-dialog.is-playing .player input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 12px;
+    border: 0;
+    border-radius: 999px;
+    background: #00695C;
 }
 
 .player button {
@@ -553,6 +610,23 @@ h2 {
     padding: 8px 13px
 }
 
+button.play {
+    background: #20796f;
+    color: #fff;
+}
+
+button.play:hover {
+    background: #278f83;
+    border-color: #278f83;
+}
+
+button.play.is-played,
+button.play.is-played:hover {
+    background: #7B3FA1;
+    border-color: #7B3FA1;
+    color: #fff;
+}
+
 .meditation-section {
     margin-top: 42px;
 
@@ -634,6 +708,7 @@ h2 {
     .player .volume-control .volume-mute i {
         color: #8fe3d8;
     }
+
 }
 
 .meditation-volume input[type="range"] {
