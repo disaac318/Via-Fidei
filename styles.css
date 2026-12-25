@@ -616,8 +616,8 @@ button.play {
 }
 
 button.play:hover {
-    background: #278f83;
-    border-color: #278f83;
+    background: #7B3FA1;
+    border-color: #7B3FA1;
 }
 
 button.play.is-played,
