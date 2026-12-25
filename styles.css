@@ -256,7 +256,14 @@ h2 {
     background: transparent;
     color: var(--ink);
     font-size: 26px;
+    font-weight: 400;
     cursor: pointer;
+}
+
+.player-close:hover {
+    background: transparent;
+    color: #c62828;
+    font-weight: 700;
 }
 .player-dialog.closing {
     opacity: 0;

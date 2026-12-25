@@ -388,13 +388,13 @@ function openPlayer() {
         playerDialog.style.top = "50%";
         playerDialog.style.right = "auto";
         playerDialog.style.bottom = "auto";
-        playerDialog.show();
+        playerDialog.showModal();
         requestAnimationFrame(() => playerDialog.classList.add("is-visible"));
     } else {
         playerDialog.classList.add("is-visible");
     }
     playerDialog.classList.add("is-draggable");
-    closePlayerButton.hidden = true;
+    closePlayerButton.hidden = false;
 }
 let dragState = null;
 playerDialog.addEventListener("pointerdown", event => {
