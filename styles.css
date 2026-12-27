@@ -251,7 +251,7 @@ h2 {
 }
 
 .player-dialog.is-playing .player {
-    background: #7B3FA1;
+    background: linear-gradient(to bottom, #9e09f4 0%, #6c2f90 50%, #2c0144 100%);
     border-color: #7B3FA1;
     color: #fff;
     box-shadow: 0 8px 28px #0006;
