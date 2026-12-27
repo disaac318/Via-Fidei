@@ -194,6 +194,10 @@ function render() {
                 const row = document.createElement("div"); row.className = "row";
                 const part = document.createElement("div"); part.className = "part";
                 const partName = document.createElement("span"); partName.textContent = p; part.append(partName);
+                   if (p === "Kyrie") {
+                    const note = document.createElement("small"); note.className = "part-badge";
+                    note.textContent = "right after priest absolution..."; part.append(note);
+                }
                 if (p === "Lamb of God") {
                     const note = document.createElement("small"); note.className = "part-badge";
                     note.textContent = "right after offer of peace..."; part.append(note);
@@ -204,7 +208,7 @@ function render() {
                 }
                 if (p === "Gloria") {
                     const note = document.createElement("small"); note.className = "part-badge";
-                    note.textContent = "Priest invites to sing the Gloria."; part.append(note);
+                    note.textContent = "right after Kyrie."; part.append(note);
                 }
                 if (p === "Gospel Acclamation") {
                     const note = document.createElement("small"); note.className = "part-badge";
@@ -236,7 +240,17 @@ function render() {
                     btn.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Played';
                     btn.setAttribute("aria-label", s.title + " has been played. Play again");
                 }
-                if (s && s.hasAudio) { ready++; btn.onclick = () => play(s); } else btn.onclick = () => openEditor(s, p);
+                if (p === "Responsorial Psalm") {
+                    btn.disabled = true;
+                    btn.setAttribute("aria-label", "Responsorial Psalm playback unavailable");
+                } else if (s && s.hasAudio) { ready++; btn.onclick = () => play(s); } else btn.onclick = () => openEditor(s, p);
+                row.append(part, info, btn);
+                group.append(row);
+                
+                if (p === "Great Amen") {
+                    btn.disabled = true;
+                    btn.setAttribute("aria-label", "Great Amen playback unavailable");
+                } else if (s && s.hasAudio) { ready++; btn.onclick = () => play(s); } else btn.onclick = () => openEditor(s, p);
                 row.append(part, info, btn);
                 group.append(row);
             });

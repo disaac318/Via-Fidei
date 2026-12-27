@@ -907,9 +907,11 @@ button.play.is-played:hover {
 }
 
 .play:disabled {
-    background: #eee;
-    color: #777;
-    cursor: default
+    background: #d3d3d3;
+    border-color: #b8b8b8;
+    color: #666;
+    cursor: not-allowed;
+    opacity: 1;
 }
 
 dialog {
