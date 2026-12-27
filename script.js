@@ -487,14 +487,14 @@ function syncCurrentPlayingButton(isPlaying) {
         });
     }
 }
-audio.onplay = () => { meditationAudio.pause(); openPlayer(); playerDialog.classList.add("is-playing"); $("status").textContent = "NOW PLAYING"; $("toggle").innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Pause"); $("toggle").title = "Pause"; syncCurrentPlayingButton(true); };
-audio.onpause = () => { syncCurrentPlayingButton(false); playerDialog.classList.remove("is-playing"); if (!audio.ended) $("status").textContent = "PAUSED"; $("toggle").innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Play"); $("toggle").title = "Play"; if (playerDialog.open) closePlayerButton.hidden = false; };
+audio.onplay = () => { meditationAudio.pause(); openPlayer(); playerDialog.classList.remove("is-paused"); playerDialog.classList.add("is-playing"); $("status").textContent = "NOW PLAYING"; $("toggle").innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Pause"); $("toggle").title = "Pause"; syncCurrentPlayingButton(true); };
+audio.onpause = () => { syncCurrentPlayingButton(false); playerDialog.classList.remove("is-playing"); if (!audio.ended) { playerDialog.classList.add("is-paused"); $("status").textContent = "PAUSED"; } else playerDialog.classList.remove("is-paused"); $("toggle").innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Play"); $("toggle").title = "Play"; if (playerDialog.open) closePlayerButton.hidden = false; };
 audio.onended = () => {
     if (active) {
         playedSongIds.add(active.id);
         render();
     }
-    playerDialog.classList.remove("is-playing"); $("status").textContent = "FINISHED"; closePlayerWithFade();
+    playerDialog.classList.remove("is-playing", "is-paused"); $("status").textContent = "FINISHED"; closePlayerWithFade();
 };
 audio.ontimeupdate = updateTimeline;
 audio.onloadedmetadata = updateTimeline;

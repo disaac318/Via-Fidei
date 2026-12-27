@@ -384,6 +384,10 @@ h2 {
     text-shadow: 2px 2px 4px #0c0c0c;
 }
 
+.player-dialog.is-paused .track strong {
+    text-shadow: none;
+}
+
 .track strong#now {
     font-size: calc(21px + 0.6rem);
 }
