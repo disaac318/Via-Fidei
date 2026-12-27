@@ -257,6 +257,10 @@ h2 {
     box-shadow: 0 8px 28px #0006;
 }
 
+.player-dialog.is-playing .track strong {
+    text-shadow: 2px 2px 4px #0c0c0c;
+}
+
 .player-dialog.is-playing .disc {
     color: #17221f;
 }
@@ -381,7 +385,7 @@ h2 {
     display: block;
     /* font: 21px "Segoe UI", Arial, sans-serif; */
     margin: 3px 0;
-    text-shadow: 2px 2px 4px #0c0c0c;
+    text-shadow: none;
 }
 
 .player-dialog.is-paused .track strong {
@@ -1152,8 +1156,13 @@ dialog small {
     }
 
     .meditation-controls-row {
+        width: calc(100% + 112px);
+        margin-left: -92px;
         flex-wrap: wrap;
+        justify-content: center;
         gap: 8px 12px;
+        transform: scale(0.9);
+        transform-origin: center top;
     }
 
     .meditation-toolbar button {
