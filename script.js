@@ -125,6 +125,13 @@ async function updateOfficialLiturgy() {
 document.getElementById("copyright-year").textContent = new Date().getFullYear();
 const audio = $("audio"); let active = null, url = null, editing = null, request = 0;
 const meditationAudio = $("meditation-audio"); let meditationUrl = null, meditationRequest = 0;
+function confirmPlaybackSwitch(targetAudio) {
+    const otherAudio = targetAudio === audio ? meditationAudio : audio;
+    if (otherAudio.paused || otherAudio.ended) return true;
+    if (!window.confirm("Another player is currently playing. Stop it and start this track?")) return false;
+    otherAudio.pause();
+    return true;
+}
 const meditationFileCache = new Map();
 function updateSliderFill(slider) {
     const min = Number(slider.min) || 0;
@@ -321,6 +328,7 @@ function shuffledQueue(ids, smart = false) {
 }
 function showMeditationSong(song, file, token, autoplay) {
     if (token !== meditationRequest) return;
+    if (autoplay && !confirmPlaybackSwitch(meditationAudio)) return;
     if (!file) { $("meditation-status").textContent = "PLAYBACK ERROR"; $("meditation-message").textContent = "Audio file missing for " + song.title + "."; return; }
     audio.pause();
     meditationAudio.pause(); if (meditationUrl) URL.revokeObjectURL(meditationUrl); meditationUrl = URL.createObjectURL(file); meditationAudio.src = meditationUrl;
@@ -332,6 +340,7 @@ function showMeditationSong(song, file, token, autoplay) {
     if (autoplay) meditationAudio.play().catch(error => { $("meditation-status").textContent = "TAP PLAY TO CONTINUE"; $("meditation-message").textContent = "The browser blocked automatic playback: " + error.message; });
 }
 function loadMeditationSong(id, autoplay = true) {
+    if (autoplay && !confirmPlaybackSwitch(meditationAudio)) return;
     const song = meditationSongs.find(s => s.id === id); if (!song) return;
     const token = ++meditationRequest;
     const cached = meditationFileCache.get(song.id);
@@ -342,6 +351,13 @@ function loadMeditationSong(id, autoplay = true) {
 function startMeditation(id, mode = "normal") {
     const ids = meditationSongs.map(song => song.id);
     if (!ids.length) return;
+    if (!meditationAudio.paused && !meditationAudio.ended) {
+        const currentId = meditationQueue[meditationIndex];
+        if (id === currentId) return;
+        if (!window.confirm("A meditation hymn is playing. Switch to the selected hymn?")) return;
+        meditationAudio.pause();
+    }
+    if (!confirmPlaybackSwitch(meditationAudio)) return;
     meditationShuffle = mode !== "normal"; meditationSmart = mode === "smart";
     $("meditation-shuffle").classList.toggle("is-active", meditationShuffle);
     $("meditation-shuffle").setAttribute("aria-pressed", String(meditationShuffle));
@@ -352,6 +368,7 @@ function startMeditation(id, mode = "normal") {
 }
 function advanceMeditation(direction) {
     if (!meditationQueue.length) return;
+    if (!confirmPlaybackSwitch(meditationAudio)) return;
     const next = meditationIndex + direction;
     if (direction > 0 && next >= meditationQueue.length) { $("meditation-status").textContent = "PLAYLIST FINISHED"; meditationAudio.pause(); return; }
     if (next < 0) return;
@@ -382,11 +399,13 @@ function openMeditationForm(song = null) {
 $("open-meditation-form").onclick = () => openMeditationForm();
 $("cancel-meditation").onclick = () => { editingMeditationId = null; $("meditation-dialog").close(); };
 async function play(s) {
+    if (!confirmPlaybackSwitch(audio)) return;
     openPlayer();
     const token = ++request;
     try {
         const file = await getFile(s.id); if (token !== request) return;
         if (!file) throw Error("Audio file missing. Please attach it again.");
+        if (!confirmPlaybackSwitch(audio)) return;
         meditationAudio.pause();
         audio.pause(); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(file); audio.src = url; active = s;
         $("now").textContent = s.title; $("detail").textContent = s.part; $("toggle").disabled = false;
@@ -528,6 +547,7 @@ meditationAudio.addEventListener("ended", () => { if (meditationQueue.length) ad
 $("meditation-toggle").onclick = async () => {
     if (!meditationQueue.length) return;
     if (meditationAudio.paused) {
+        if (!confirmPlaybackSwitch(meditationAudio)) return;
         try { await meditationAudio.play(); }
         catch (error) { $("meditation-status").textContent = "PLAYBACK ERROR"; $("meditation-message").textContent = "Could not resume playback: " + error.message; }
     } else {
@@ -555,7 +575,7 @@ $("meditation-shuffle").onclick = () => {
     renderMeditation();
 };
 $("meditation-progress").oninput = () => { if (Number.isFinite(meditationAudio.duration) && meditationAudio.duration > 0) { meditationAudio.currentTime = Number($("meditation-progress").value) / 1000 * meditationAudio.duration; $("meditation-elapsed").textContent = formatTime(meditationAudio.currentTime); } };
-$("toggle").onclick = async () => { if (audio.paused) { try { await audio.play(); } catch (error) { $("status").textContent = "PLAYBACK ERROR"; $("detail").textContent = error.message; } } else audio.pause(); };
+$("toggle").onclick = async () => { if (audio.paused) { if (!confirmPlaybackSwitch(audio)) return; try { await audio.play(); } catch (error) { $("status").textContent = "PLAYBACK ERROR"; $("detail").textContent = error.message; } } else audio.pause(); };
 $("rewind").onclick = () => { if (Number.isFinite(audio.duration)) audio.currentTime = Math.max(0, audio.currentTime - 10); };
 $("forward").onclick = () => { if (Number.isFinite(audio.duration)) audio.currentTime = Math.min(audio.duration, audio.currentTime + 10); };
 parts.forEach(p => { const o = document.createElement("option"); o.value = p; o.textContent = p; $("part").append(o); });
