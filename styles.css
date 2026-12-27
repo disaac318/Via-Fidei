@@ -217,12 +217,31 @@ h2 {
     transition: opacity 3s ease;
 }
 
-.player-dialog.is-visible { opacity: 1; }
-.player-dialog[open] { display: block; }
-.player-dialog.is-positioned { transform: none; }
-.player-dialog::backdrop { background: transparent; }
-.player-dialog .player { margin: 0; }
-.player-dialog .player { width: 100%; box-sizing: border-box; }
+.player-dialog.is-visible {
+    opacity: 1;
+}
+
+.player-dialog[open] {
+    display: block;
+}
+
+.player-dialog.is-positioned {
+    transform: none;
+}
+
+.player-dialog::backdrop {
+    background: transparent;
+}
+
+.player-dialog .player {
+    margin: 0;
+}
+
+.player-dialog .player {
+    width: 100%;
+    box-sizing: border-box;
+}
+
 .player-dialog.is-playing {
     --ink: #edf5f2;
     --muted: #a9c0ba;
@@ -230,24 +249,63 @@ h2 {
     --surface-soft: #263631;
     --line: #3b514a;
 }
+
 .player-dialog.is-playing .player {
     background: #7B3FA1;
     border-color: #7B3FA1;
     color: #fff;
     box-shadow: 0 8px 28px #0006;
 }
-.player-dialog.is-playing .disc { color: #17221f; }
-.player-dialog.is-playing .track small { color: #d9ebe5; }
-.player-dialog.is-playing #status { color: #FFD700; }
-.player-dialog.is-playing .player-close { color: var(--ink); }
-.player-dialog.is-playing .player .track span { color: #fff; }
-.player-dialog.is-playing .player .timeline { color: #e6f5f1; }
-.player-dialog.is-draggable { cursor: grab; }
-.player-dialog.is-dragging { cursor: grabbing; user-select: none; }
-.player-dialog.is-draggable .player { cursor: default; }
-.player-dialog.is-draggable .player-close { cursor: pointer; }
-.player-dialog.is-draggable .player { flex-wrap: nowrap; }
-.player-dialog.is-draggable .track { min-width: 0; }
+
+.player-dialog.is-playing .disc {
+    color: #17221f;
+}
+
+.player-dialog.is-playing .track small {
+    color: #d9ebe5;
+}
+
+.player-dialog.is-playing #status {
+    color: #FFD700;
+}
+
+.player-dialog.is-playing .player-close {
+    color: var(--ink);
+}
+
+.player-dialog.is-playing .player .track span {
+    color: #fff;
+}
+
+.player-dialog.is-playing .player .timeline {
+    color: #e6f5f1;
+}
+
+.player-dialog.is-draggable {
+    cursor: grab;
+}
+
+.player-dialog.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+}
+
+.player-dialog.is-draggable .player {
+    cursor: default;
+}
+
+.player-dialog.is-draggable .player-close {
+    cursor: pointer;
+}
+
+.player-dialog.is-draggable .player {
+    flex-wrap: nowrap;
+}
+
+.player-dialog.is-draggable .track {
+    min-width: 0;
+}
+
 .player-close {
     position: absolute;
     top: 8px;
@@ -265,22 +323,34 @@ h2 {
     color: #c62828;
     font-weight: 700;
 }
+
 .player-dialog.closing {
     opacity: 0;
 }
+
 @media (max-width: 600px) {
     .player-dialog.is-draggable .player {
         flex-wrap: wrap;
         padding: 20px 24px 28px;
     }
+
     .player-dialog.is-draggable .player .track {
         flex: 1 1 calc(100% - 64px);
     }
+
     .player-dialog.is-draggable .mass-control-stack {
         flex: 1 1 100%;
         width: 100%;
         max-width: 300px;
         margin: 4px auto 0;
+    }
+
+    .player-dialog.is-draggable #volume {
+        width: 230px;
+    }
+
+    .player-dialog.is-draggable .disc {
+        display: none;
     }
 }
 
@@ -309,8 +379,9 @@ h2 {
 
 .track strong {
     display: block;
-    font: 21px "Segoe UI", Arial, sans-serif;
-    margin: 3px 0
+    /* font: 21px "Segoe UI", Arial, sans-serif; */
+    margin: 3px 0;
+    text-shadow: 2px 2px 4px #0c0c0c;
 }
 
 .track strong#now {
@@ -321,7 +392,7 @@ h2 {
     display: flex;
     align-items: center;
     gap: 9px;
-    margin-top: 8px;
+    margin-top: 16px;
     color: var(--muted);
     font-size: 11px;
     font-variant-numeric: tabular-nums
@@ -386,7 +457,7 @@ h2 {
 }
 
 .volume-control input[type="range"] {
-    width: 120px;
+    width: 140px;
     height: 18px;
     margin: 0;
     padding: 0;
@@ -548,7 +619,7 @@ h2 {
 }
 
 .group h3 {
-    font: 21px "Segoe UI", Arial, sans-serif;
+    /* font: 21px "Segoe UI", Arial, sans-serif; */
     margin: 0;
     padding: 15px 20px;
     background: var(--surface-soft);
@@ -634,6 +705,47 @@ button.play.is-played:hover {
     color: #fff;
 }
 
+button.play.is-currently-playing {
+    position: relative;
+    z-index: 1;
+}
+
+button.play.is-currently-playing .currently-playing-badge {
+    position: absolute;
+    left: 50%;
+    top: -2px;
+    transform: translate(-50%, -100%) scale(0.8);
+    padding: 4px 8px;
+    border: 1px solid #e3b900 !important;
+    border-radius: 999px;
+    background: #ffe44d !important;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+}
+
+.currently-playing-badge-text {
+    color: #7b3fa1;
+    animation: current-playing-text-blink 2.4s ease-in-out infinite;
+}
+
+@keyframes current-playing-text-blink {
+
+    0%,
+    100% {
+        color: #7b3fa1;
+    }
+
+    50% {
+        color: #d7b9f0;
+    }
+}
+
 .meditation-section {
     margin-top: 42px;
 
@@ -711,6 +823,7 @@ button.play.is-played:hover {
 }
 
 @media (prefers-color-scheme: dark) {
+
     .player .volume-control .volume-mute,
     .player .volume-control .volume-mute i {
         color: #8fe3d8;

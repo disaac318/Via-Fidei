@@ -235,6 +235,7 @@ function render() {
                 const b = document.createElement("b"); b.textContent = s ? s.title : "No song assigned"; info.append(b);
                 if (s) info.append(document.createTextNode(s.composer || "Audio program"));
                 const btn = document.createElement("button"); btn.className = "play"; btn.textContent = s && s.hasAudio ? "▶ Play" : "Add audio"; btn.setAttribute("aria-label", s ? "Play " + s.title : "Add audio for " + p);
+                if (s) btn.dataset.songId = String(s.id);
                 if (s && s.hasAudio && playedSongIds.has(s.id)) {
                     btn.classList.add("is-played");
                     btn.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Played';
@@ -243,14 +244,20 @@ function render() {
                 if (p === "Responsorial Psalm") {
                     btn.disabled = true;
                     btn.setAttribute("aria-label", "Responsorial Psalm playback unavailable");
-                } else if (s && s.hasAudio) { ready++; btn.onclick = () => play(s); } else btn.onclick = () => openEditor(s, p);
+                } else if (s && s.hasAudio) {
+                    ready++;
+                    btn.onclick = () => active && active.id === s.id && !audio.paused ? openPlayer() : play(s);
+                } else btn.onclick = () => openEditor(s, p);
                 row.append(part, info, btn);
                 group.append(row);
                 
                 if (p === "Great Amen") {
                     btn.disabled = true;
                     btn.setAttribute("aria-label", "Great Amen playback unavailable");
-                } else if (s && s.hasAudio) { ready++; btn.onclick = () => play(s); } else btn.onclick = () => openEditor(s, p);
+                } else if (s && s.hasAudio) {
+                    ready++;
+                    btn.onclick = () => active && active.id === s.id && !audio.paused ? openPlayer() : play(s);
+                } else btn.onclick = () => openEditor(s, p);
                 row.append(part, info, btn);
                 group.append(row);
             });
@@ -451,8 +458,26 @@ closePlayerButton.onclick = () => {
     playerDialog.close();
     playerDialog.classList.remove("closing", "is-visible");
 };
-audio.onplay = () => { meditationAudio.pause(); openPlayer(); playerDialog.classList.add("is-playing"); $("status").textContent = "NOW PLAYING"; $("toggle").innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Pause"); $("toggle").title = "Pause"; };
-audio.onpause = () => { playerDialog.classList.remove("is-playing"); if (!audio.ended) $("status").textContent = "PAUSED"; $("toggle").innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Play"); $("toggle").title = "Play"; if (playerDialog.open) closePlayerButton.hidden = false; };
+function syncCurrentPlayingButton(isPlaying) {
+    document.querySelectorAll(".play.is-currently-playing").forEach(button => {
+        button.classList.remove("is-currently-playing");
+        button.querySelector(".currently-playing-badge")?.remove();
+    });
+    if (isPlaying && active) {
+        document.querySelectorAll(".play").forEach(button => {
+            if (button.dataset.songId === String(active.id)) {
+                button.classList.add("is-currently-playing");
+                const badge = document.createElement("span");
+                badge.className = "currently-playing-badge";
+                badge.setAttribute("aria-hidden", "true");
+                badge.innerHTML = '<span class="currently-playing-badge-text">Currently playing</span>';
+                button.append(badge);
+            }
+        });
+    }
+}
+audio.onplay = () => { meditationAudio.pause(); openPlayer(); playerDialog.classList.add("is-playing"); $("status").textContent = "NOW PLAYING"; $("toggle").innerHTML = '<i class="fa-solid fa-pause" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Pause"); $("toggle").title = "Pause"; syncCurrentPlayingButton(true); };
+audio.onpause = () => { syncCurrentPlayingButton(false); playerDialog.classList.remove("is-playing"); if (!audio.ended) $("status").textContent = "PAUSED"; $("toggle").innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i>'; $("toggle").setAttribute("aria-label", "Play"); $("toggle").title = "Play"; if (playerDialog.open) closePlayerButton.hidden = false; };
 audio.onended = () => {
     if (active) {
         playedSongIds.add(active.id);
