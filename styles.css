@@ -1133,6 +1133,10 @@ dialog small {
         font-size: 17px
     }
 
+    .track strong#now {
+        font-size: 22px;
+    }
+
     .meditation-player {
         align-items: flex-start;
         gap: 13px;
