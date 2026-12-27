@@ -399,6 +399,17 @@ async function play(s) {
 const playerDialog = $("player-dialog");
 const closePlayerButton = $("close-player");
 let playerCloseTimer;
+document.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button || !active || audio.paused || playerDialog.open) return;
+    if (button.classList.contains("play") && button.dataset.songId === String(active.id)) return;
+    if (!window.confirm("A track is still playing. Stop playback and continue?")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+    }
+    audio.pause();
+}, true);
 function openPlayer() {
     clearTimeout(playerCloseTimer);
     playerDialog.classList.remove("closing");
